@@ -1,6 +1,7 @@
 const icon = (name, size = 24) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${ICONS[name]}</svg>`;
 
+const hue = (c) => `--h:var(--${CATS[c].hue});--hb:var(--${CATS[c].hue}-bg)`;
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const money = (n) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -42,7 +43,7 @@ const words = (scope) =>
 /* ---------- 导航 ---------- */
 function renderNav() {
   const item = (id, label) =>
-    `<button type="button" class="nav-item" data-go="${id}" ${S.page === id ? 'aria-current="page"' : ""}>${icon(id)}<span>${label}</span></button>`;
+    `<button type="button" class="nav-item" data-go="${id}" ${S.page === id ? 'aria-current="page"' : ""}>${icon(S.page === id ? `${id}On` : id)}<span>${label}</span></button>`;
   $("#nav").innerHTML = `
     <div class="nav-brand"><img src="mark.svg" alt="" />luckynest</div>
     ${item("home", "首页")}${item("bills", "账单")}
@@ -103,7 +104,7 @@ function txRow(r) {
   const meta = [r.note ? c.name : "", r.who, where].filter(Boolean).join("，");
   return `
     <li class="tx ${r.id === S.freshId ? "fresh" : ""}">
-      <span class="tx-icon">${icon(c.icon, 22)}</span>
+      <span class="tx-icon" style="${hue(r.cat)}">${icon(c.icon, 22)}</span>
       <div style="min-width:0"><div class="tx-name">${esc(r.note || c.name)}</div><div class="tx-meta">${esc(meta)}</div></div>
       <div class="tx-amt num">${r.type === "income" ? "+" : "−"}${money(r.amount)}</div>
     </li>`;
@@ -201,20 +202,19 @@ function homePage() {
 }
 
 /* ---------- 统计 ---------- */
-const TONES = 5;
-const tone = (i) => `var(--c${Math.min(i, TONES) + 1})`;
+const SLICES = 5;
 function ring(cats, total, label) {
-  const list = Object.values(cats).filter((v) => v > 0).sort((a, b) => b - a);
-  const parts = list.slice(0, TONES);
-  const rest = sum(list.slice(TONES).map((amount) => ({ amount })));
-  if (rest) parts.push(rest);
+  const list = Object.entries(cats).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const parts = list.slice(0, SLICES).map(([c, v]) => [CATS[c].hue, v]);
+  const rest = list.slice(SLICES).reduce((t, [, v]) => t + v, 0);
+  if (rest) parts.push(["rest", rest]);
   const gap = parts.length > 1 ? 1.2 : 0;
   let at = 0;
   return `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><mask id="sweep-${S.page}"><circle class="sweep" cx="60" cy="60" r="52" pathLength="100" stroke="#fff" stroke-dasharray="100" style="stroke-width:13"/></mask>
     <g mask="url(#sweep-${S.page})">${parts
-      .map((v, i) => {
+      .map(([h, v]) => {
         const p = (v / total) * 100;
-        const seg = `<circle cx="60" cy="60" r="52" pathLength="100" style="stroke:${tone(i)}" stroke-dasharray="${Math.max(0.4, p - gap)} 100" stroke-dashoffset="${-at - gap / 2}"/>`;
+        const seg = `<circle cx="60" cy="60" r="52" pathLength="100" style="stroke:var(--${h}-soft, var(--${h}))" stroke-dasharray="${Math.max(0.4, p - gap)} 100" stroke-dashoffset="${-at - gap / 2}"/>`;
         at += p;
         return seg;
       })
@@ -223,7 +223,7 @@ function ring(cats, total, label) {
 function ranks(now, before, total, limit = 99, expandable = true) {
   const list = Object.entries(now).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, limit);
   return `<ul class="ranks">${list
-    .map(([c, v], i) => {
+    .map(([c, v]) => {
       const cat = CATS[c];
       let diff = "";
       if (before) {
@@ -239,8 +239,8 @@ function ranks(now, before, total, limit = 99, expandable = true) {
             .map((r) => `<div><span>${esc(r.note || cat.name)}<small>${dayName(r.day)}</small></span><span class="num">${money(r.amount)}</span></div>`)
             .join("")}</div>`
         : "";
-      const body = `<span class="tx-icon">${icon(cat.icon, 22)}</span>
-        <span class="rank-name"><i style="--c:${tone(i)}"></i>${cat.name}${before ? `<small class="num">${Math.round((v / total) * 100)}%</small>` : ""}</span>
+      const body = `<span class="tx-icon" style="${hue(c)}">${icon(cat.icon, 22)}</span>
+        <span class="rank-name">${cat.name}${before ? `<small class="num">${Math.round((v / total) * 100)}%</small>` : ""}</span>
         <span class="rank-val"><b class="num">${money(v)}</b>${diff}</span>`;
       return `<li>${
         expandable ? `<button type="button" class="rank" data-open="${c}" aria-expanded="${open}">${body}</button>` : `<div class="rank">${body}</div>`
@@ -341,12 +341,12 @@ function drawChart(hover = null) {
     const py = (v) => 26 + (1 - (v - lo * 0.8) / (hi - lo * 0.8 || 1)) * (bottom - 40);
     const line = months.map((v, i) => `${i ? "L" : "M"}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join("");
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="全年每月合计折线图">
-      <path d="${line}L${px(11)} ${bottom}L${px(0)} ${bottom}Z" style="fill:var(--c4)" opacity="0.3"/>
-      <path d="${line}" fill="none" style="stroke:var(--c2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${line}L${px(11)} ${bottom}L${px(0)} ${bottom}Z" style="fill:var(--area)" opacity="0.1"/>
+      <path d="${line}" fill="none" style="stroke:var(--violet)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
       ${months
         .map((v, i) => {
           const mark = v === hi || i + 1 === MONTH;
-          return `${mark ? `<circle cx="${px(i)}" cy="${py(v)}" r="5" style="fill:var(--c2);stroke:var(--card)" stroke-width="2"/><text x="${px(i)}" y="${v === hi ? py(v) - 12 : py(v) + 22}" text-anchor="${i === 11 ? "end" : i ? "middle" : "start"}" ${i === 11 ? 'dx="8"' : ""}>${whole(v)}</text>` : ""}
+          return `${mark ? `<circle cx="${px(i)}" cy="${py(v)}" r="5" style="fill:var(--violet);stroke:var(--card)" stroke-width="2"/><text x="${px(i)}" y="${v === hi ? py(v) - 12 : py(v) + 22}" text-anchor="${i === 11 ? "end" : i ? "middle" : "start"}" ${i === 11 ? 'dx="8"' : ""}>${whole(v)}</text>` : ""}
           <text x="${px(i)}" y="${H - 4}" text-anchor="middle">${i + 1}</text>`;
         })
         .join("")}</svg>`;
@@ -363,13 +363,13 @@ function drawChart(hover = null) {
   const label = words(S.scope)[S.kind];
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="本月与上月累计${label}对比，到${TODAY}日本月${whole(now[TODAY - 1])}元，上月${whole(prev[TODAY - 1])}元">
     <line x1="0" x2="${W}" y1="${bottom}" y2="${bottom}" style="stroke:var(--line)"/>
-    ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" style="stroke:var(--c5)" stroke-width="1.5"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
-    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--c4)" opacity="0.3"/>
+    ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" style="stroke:var(--orange-soft)" stroke-width="1.5"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
+    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--area)" opacity="0.1"/>
     <path d="${path(prev)}" fill="none" style="stroke:var(--prev)" stroke-width="2" stroke-linejoin="round"/>
-    <path d="${path(now)}" fill="none" style="stroke:var(--c2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${path(now)}" fill="none" style="stroke:var(--violet)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <line x1="${x(at)}" x2="${x(at)}" y1="12" y2="${bottom}" style="stroke:var(--ink)" stroke-width="1" opacity="${hover ? 0.5 : 0}"/>
     ${at <= PREV_DAYS ? `<circle cx="${x(at)}" cy="${y(prev[at - 1])}" r="${hover ? 4 : 0}" style="fill:var(--prev)"/>` : ""}
-    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--c2);stroke:var(--card)" stroke-width="2"/>
+    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--violet);stroke:var(--card)" stroke-width="2"/>
     ${[1, 8, 15, 22, 31].map((d) => `<text x="${x(d)}" y="${H - 4}" text-anchor="${d === 1 ? "start" : d === 31 ? "end" : "middle"}">${d}</text>`).join("")}</svg>`;
   $("#legend").innerHTML = `<span><i></i>${hover ? `${at} 日，` : ""}本月 <b class="num">${whole(now[at - 1])}</b></span><span><i class="prev"></i>上月 <b class="num">${whole(prev[at - 1])}</b></span>`;
 }
@@ -433,7 +433,7 @@ function renderAdd() {
     <div class="add-amt" aria-live="polite"><small>¥</small>${d.amount ? esc(d.amount) : '<span class="ghost">0</span>'}<i aria-hidden="true"></i></div>
     <div class="add-body">
       <div class="cats" role="group" aria-label="分类">${cats
-        .map((c) => `<button type="button" class="cat" data-pickcat="${c}" aria-pressed="${d.cat === c}"><span class="tx-icon">${icon(CATS[c].icon, 24)}</span>${CATS[c].name}</button>`)
+        .map((c) => `<button type="button" class="cat" data-pickcat="${c}" aria-pressed="${d.cat === c}"><span class="tx-icon" style="${hue(c)}">${icon(CATS[c].icon, 24)}</span>${CATS[c].name}</button>`)
         .join("")}</div>
       <div class="chips">${chip("day", "calendar", d.day === TODAY - 2 ? "前天" : dayName(d.day))}${chip("note", "pen", d.note || "备注")}${chip("account", "wallet", account.name)}</div>
       ${d.pick ? `<div class="options">${opts[d.pick]()}</div>` : ""}
@@ -518,7 +518,7 @@ const systemDark = matchMedia("(prefers-color-scheme: dark)");
 function paintTheme() {
   const dark = S.theme === "dark" || (S.theme === "auto" && systemDark.matches);
   $("#device").dataset.theme = dark ? "dark" : "light";
-  $('meta[name="theme-color"]').content = dark ? "#0f1614" : "#f8f5ee";
+  $('meta[name="theme-color"]').content = dark ? "#1c1833" : "#e8e8fd";
   document.querySelectorAll(".review [data-theme-set]").forEach((n) => n.setAttribute("aria-pressed", (n.dataset.themeSet === "dark") === dark));
 }
 systemDark.addEventListener("change", paintTheme);
