@@ -58,16 +58,7 @@ const scopeSwitch = () => `
       .join("")}
   </div>`;
 
-const scene = () => `
-  <svg class="scene" viewBox="0 0 120 84" aria-hidden="true">
-    <ellipse cx="62" cy="76" rx="56" ry="6" style="fill:var(--soil)"/>
-    <path d="M22 76V58" style="stroke:var(--roof)" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="48" r="14" style="fill:var(--leaf)"/>
-    <path d="M78 26V14h9v20" style="fill:var(--roof)"/>
-    <path d="M44 40h52v34a2 2 0 0 1-2 2H46a2 2 0 0 1-2-2z" style="fill:var(--wall)"/>
-    <path d="M36.500 41 67 15.500a5 5 0 0 1 6 0L103.500 41a3 3 0 0 1-2 5h-63a3 3 0 0 1-2-5z" style="fill:var(--roof)"/>
-    <rect x="52" y="53" width="15" height="13" rx="3" style="fill:var(--window)"/><path d="M59.500 53v13M52 59.500h15" style="stroke:var(--wall)" stroke-width="1.500"/>
-    <path d="M76 76V60a6 6 0 0 1 12 0v16z" style="fill:var(--window)"/><circle cx="85" cy="68" r="1.200" style="fill:var(--roof)"/>
-  </svg>`;
+const scene = () => '<img class="scene" src="house.webp" width="560" height="489" alt="" />';
 const hello = () => {
   const h = new Date().getHours();
   return h < 5 ? "夜深了" : h < 11 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好";
@@ -205,7 +196,7 @@ function homePage() {
 const SLICES = 5;
 function ring(cats, total, label) {
   const list = Object.entries(cats).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  const parts = list.slice(0, SLICES).map(([c, v]) => [CATS[c].hue, v]);
+  const parts = list.slice(0, SLICES).map(([c, v]) => [`${CATS[c].hue}-soft`, v]);
   const rest = list.slice(SLICES).reduce((t, [, v]) => t + v, 0);
   if (rest) parts.push(["rest", rest]);
   const gap = parts.length > 1 ? 1.2 : 0;
@@ -214,7 +205,7 @@ function ring(cats, total, label) {
     <g mask="url(#sweep-${S.page})">${parts
       .map(([h, v]) => {
         const p = (v / total) * 100;
-        const seg = `<circle cx="60" cy="60" r="52" pathLength="100" style="stroke:var(--${h}-soft, var(--${h}))" stroke-dasharray="${Math.max(0.4, p - gap)} 100" stroke-dashoffset="${-at - gap / 2}"/>`;
+        const seg = `<circle cx="60" cy="60" r="52" pathLength="100" style="stroke:var(--${h})" stroke-dasharray="${Math.max(0.4, p - gap)} 100" stroke-dashoffset="${-at - gap / 2}"/>`;
         at += p;
         return seg;
       })
@@ -341,12 +332,12 @@ function drawChart(hover = null) {
     const py = (v) => 26 + (1 - (v - lo * 0.8) / (hi - lo * 0.8 || 1)) * (bottom - 40);
     const line = months.map((v, i) => `${i ? "L" : "M"}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join("");
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="全年每月合计折线图">
-      <path d="${line}L${px(11)} ${bottom}L${px(0)} ${bottom}Z" style="fill:var(--area)" opacity="0.1"/>
-      <path d="${line}" fill="none" style="stroke:var(--violet)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${line}L${px(11)} ${bottom}L${px(0)} ${bottom}Z" style="fill:var(--chart)" opacity="0.1"/>
+      <path d="${line}" fill="none" style="stroke:var(--chart)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
       ${months
         .map((v, i) => {
           const mark = v === hi || i + 1 === MONTH;
-          return `${mark ? `<circle cx="${px(i)}" cy="${py(v)}" r="5" style="fill:var(--violet);stroke:var(--card)" stroke-width="2"/><text x="${px(i)}" y="${v === hi ? py(v) - 12 : py(v) + 22}" text-anchor="${i === 11 ? "end" : i ? "middle" : "start"}" ${i === 11 ? 'dx="8"' : ""}>${whole(v)}</text>` : ""}
+          return `${mark ? `<circle cx="${px(i)}" cy="${py(v)}" r="5" style="fill:var(--chart);stroke:var(--card)" stroke-width="2"/><text x="${px(i)}" y="${v === hi ? py(v) - 12 : py(v) + 22}" text-anchor="${i === 11 ? "end" : i ? "middle" : "start"}" ${i === 11 ? 'dx="8"' : ""}>${whole(v)}</text>` : ""}
           <text x="${px(i)}" y="${H - 4}" text-anchor="middle">${i + 1}</text>`;
         })
         .join("")}</svg>`;
@@ -364,12 +355,12 @@ function drawChart(hover = null) {
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="本月与上月累计${label}对比，到${TODAY}日本月${whole(now[TODAY - 1])}元，上月${whole(prev[TODAY - 1])}元">
     <line x1="0" x2="${W}" y1="${bottom}" y2="${bottom}" style="stroke:var(--line)"/>
     ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" style="stroke:var(--orange-soft)" stroke-width="1.5"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
-    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--area)" opacity="0.1"/>
+    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--chart)" opacity="0.1"/>
     <path d="${path(prev)}" fill="none" style="stroke:var(--prev)" stroke-width="2" stroke-linejoin="round"/>
-    <path d="${path(now)}" fill="none" style="stroke:var(--violet)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${path(now)}" fill="none" style="stroke:var(--chart)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <line x1="${x(at)}" x2="${x(at)}" y1="12" y2="${bottom}" style="stroke:var(--ink)" stroke-width="1" opacity="${hover ? 0.5 : 0}"/>
     ${at <= PREV_DAYS ? `<circle cx="${x(at)}" cy="${y(prev[at - 1])}" r="${hover ? 4 : 0}" style="fill:var(--prev)"/>` : ""}
-    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--violet);stroke:var(--card)" stroke-width="2"/>
+    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--chart);stroke:var(--card)" stroke-width="2"/>
     ${[1, 8, 15, 22, 31].map((d) => `<text x="${x(d)}" y="${H - 4}" text-anchor="${d === 1 ? "start" : d === 31 ? "end" : "middle"}">${d}</text>`).join("")}</svg>`;
   $("#legend").innerHTML = `<span><i></i>${hover ? `${at} 日，` : ""}本月 <b class="num">${whole(now[at - 1])}</b></span><span><i class="prev"></i>上月 <b class="num">${whole(prev[at - 1])}</b></span>`;
 }
@@ -518,7 +509,7 @@ const systemDark = matchMedia("(prefers-color-scheme: dark)");
 function paintTheme() {
   const dark = S.theme === "dark" || (S.theme === "auto" && systemDark.matches);
   $("#device").dataset.theme = dark ? "dark" : "light";
-  $('meta[name="theme-color"]').content = dark ? "#1c1833" : "#e8e8fd";
+  $('meta[name="theme-color"]').content = dark ? "#123029" : "#d9f2ec";
   document.querySelectorAll(".review [data-theme-set]").forEach((n) => n.setAttribute("aria-pressed", (n.dataset.themeSet === "dark") === dark));
 }
 systemDark.addEventListener("change", paintTheme);
