@@ -1,32 +1,5 @@
-const ICONS = {
-  home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>',
-  bills: '<path d="M8 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M10 8h6M10 12h6M10 16h4"/>',
-  stats: '<path d="M4 19h16"/><path d="M7 15v-4M12 15V6M17 15V9"/>',
-  me: '<circle cx="12" cy="8" r="3.5"/><path d="M5 19.5c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  left: '<path d="M15 6l-6 6 6 6"/>',
-  right: '<path d="M9 6l6 6-6 6"/>',
-  utensils: '<path d="M4 3v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V3M7 3v18M19 14V3a4 4 0 0 0-4 4v5a2 2 0 0 0 2 2h2zm0 0v7"/>',
-  basket: '<path d="M5 11h14l-1 7.5a2 2 0 0 1-2 1.5H8a2 2 0 0 1-2-1.5L5 11z"/><path d="M8.5 11 10 6h4l1.5 5"/>',
-  bag: '<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
-  train: '<rect x="6" y="3.5" width="12" height="14" rx="3"/><path d="M6 11h12M9 14.5h.01M15 14.5h.01M9 17.5 7 21M15 17.5l2 3.5"/>',
-  house: '<path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-6h4v6"/>',
-  coffee: '<path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V9z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M6 21h10"/>',
-  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-  cap: '<path d="M2.5 9.5 12 4.5l9.5 5-9.5 5-9.5-5z"/><path d="M6.5 11.5v4.2c0 .6 2.4 2.3 5.5 2.3s5.5-1.7 5.5-2.3v-4.2"/>',
-  gift: '<rect x="4" y="11" width="16" height="9" rx="1.5"/><path d="M3.5 7.5h17V11h-17zM12 7.5V20M12 7.5C9 7.5 7 6 8 4.5s3.500 0 4 3c.5-3 3-4.500 4-3s-1 3-4 3z"/>',
-  briefcase: '<rect x="3.5" y="7" width="17" height="12.500" rx="2"/><path d="M9 7V5.500a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2V7M3.500 12h17"/>',
-  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>',
-  box: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9L12 3z"/><path d="M12 12l8-4.500M12 12v9M12 12 4 7.500"/>',
-  back: '<path d="M8 6h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8l-5-6 5-6z"/><path d="M12 10l4 4M16 10l-4 4"/>',
-  calendar: '<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 9.500h17M8 3.500V7M16 3.500V7"/>',
-  wallet: '<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zm0 0 11-3v3"/><path d="M16 13.500h.01"/>',
-  pen: '<path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/>',
-  eye: '<path d="M12 4v9M12 17.500h.01"/><circle cx="12" cy="12" r="9.500"/>',
-  users: '<circle cx="9" cy="8" r="3.200"/><path d="M3.500 19c1-3 3-4.500 5.500-4.500s4.500 1.500 5.500 4.500M15.500 5.500a3 3 0 0 1 0 5.500M17 14.800c1.800.6 3 2 3.600 4.200"/>',
-};
-const icon = (name, size = 22) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+const icon = (name, size = 24) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${ICONS[name]}</svg>`;
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -42,6 +15,7 @@ const S = {
   mode: "normal",
   rows: [...SAMPLE],
   pickedDay: null,
+  calOpen: false,
   freshId: null,
   kind: "expense",
   range: "month",
@@ -67,51 +41,42 @@ const words = (scope) =>
 /* ---------- 导航 ---------- */
 function renderNav() {
   const item = (id, label) =>
-    `<button type="button" class="nav-item" data-go="${id}" ${S.page === id ? 'aria-current="page"' : ""}>${icon(id)}<span>${label}</span></button>`;
+    `<button type="button" class="nav-item" data-go="${id}" ${S.page === id ? 'aria-current="page"' : ""}>${icon(S.page === id ? id : `${id}Line`, 25)}<span>${label}</span></button>`;
   $("#nav").innerHTML = `
-    <div class="nav-brand"><img src="mark.png" alt="" />luckynest</div>
+    <div class="nav-brand"><img src="mark.svg" alt="" />luckynest</div>
     ${item("home", "首页")}${item("bills", "账单")}
-    <button type="button" class="nav-add" data-add aria-label="记一笔">${icon("plus", 26)}<span>记一笔</span><kbd>N</kbd></button>
+    <button type="button" class="nav-add" data-add aria-label="记一笔">${icon("plus", 22)}<span>记一笔</span><kbd>N</kbd></button>
     ${item("stats", "统计")}${item("me", "我的")}`;
 }
 
 const scopeSwitch = () => `
   <div class="switch" role="group" aria-label="账本范围">
     ${[["life", "生活"], ["biz", "经营"]]
-      .map(([id, l]) => `<button type="button" class="hit" data-scope="${id}" aria-pressed="${S.scope === id}">${l}</button>`)
+      .map(([id, l]) => `<button type="button" data-scope="${id}" aria-pressed="${S.scope === id}">${l}</button>`)
       .join("")}
   </div>`;
 
 /* ---------- 首页 ---------- */
-function strip(rows) {
+function calendar(rows) {
   const days = byDay(rows, DAYS);
-  const active = days.filter((v) => v > 0).sort((a, b) => a - b);
-  const median = active.length ? active[Math.floor(active.length / 2)] : 0;
-  const cap = Math.min(Math.max(...days, 1), Math.max(median * 4, 1));
-  const cells = days
-    .map((v, i) => {
-      const d = i + 1;
-      const cls = ["strip-day"];
-      if (d > TODAY) cls.push("future");
-      else if (v === 0) cls.push("none");
-      if (d === TODAY) cls.push("today");
-      if (v > cap) cls.push("cut");
-      if (d === S.pickedDay) cls.push("on");
-      const h = v > 0 && d <= TODAY ? `height:${Math.max(6, (Math.min(v, cap) / cap) * 100)}%` : "";
-      return `<div class="${cls.join(" ")}"><i style="${h}"></i></div>`;
-    })
-    .join("");
-  const ticks = [1, 8, 15, 22, TODAY, 31]
-    .filter((d, i, a) => a.indexOf(d) === i && (d === TODAY || Math.abs(d - TODAY) > 2))
-    .map((d) => `<span class="num ${d === TODAY ? "now" : ""}" style="grid-column:${d}">${d === TODAY ? "今天" : d}</span>`)
-    .join("");
-  const picked = S.pickedDay || TODAY;
+  const label = words(S.scope).expense;
+  const lead = (new Date(YEAR, MONTH - 1, 1).getDay() + 6) % 7;
+  const cells = [...Array(lead).fill(0), ...days.map((_, i) => i + 1)];
+  const week = Math.floor((lead + (S.pickedDay || TODAY) - 1) / 7);
+  const shown = S.calOpen ? cells : cells.slice(week * 7, week * 7 + 7);
   return `
-    <div class="strip ${S.pickedDay ? "picking" : ""}" id="strip" style="--days:${DAYS}" role="slider" tabindex="0"
-      aria-label="选择日期查看当天${words(S.scope).expense}" aria-valuemin="1" aria-valuemax="${TODAY}" aria-valuenow="${picked}"
-      aria-valuetext="${dayName(picked)}，${words(S.scope).expense} ${money(days[picked - 1])} 元">
-      <div class="strip-bars">${cells}</div><div class="strip-ticks" aria-hidden="true">${ticks}</div>
-    </div>`;
+    <section class="cal" aria-label="每天${label}">
+      <div class="cal-head"><h2>每天${label}</h2>
+        <button type="button" class="link cal-toggle" data-cal aria-expanded="${S.calOpen}">${S.calOpen ? "只看一周" : "看整月"}${icon("down", 14)}</button></div>
+      <div class="cal-grid">${[..."一二三四五六日"].map((d) => `<span aria-hidden="true">${d}</span>`).join("")}${shown
+        .map((d) => {
+          if (!d) return "<div></div>";
+          const v = days[d - 1];
+          return `<button type="button" class="day ${d === TODAY ? "today" : ""}" data-day="${d}" ${d > TODAY ? "disabled" : ""} aria-pressed="${d === S.pickedDay}"
+            aria-label="${dayName(d)}，${v ? `${label} ${money(v)} 元` : "没有" + label}"><b class="num">${d}</b><small class="num">${v ? whole(v) : ""}</small></button>`;
+        })
+        .join("")}</div>
+    </section>`;
 }
 
 function txRow(r) {
@@ -121,10 +86,10 @@ function txRow(r) {
   const where = r.ledger === "family" ? led.name : acc.name;
   const meta = [r.note ? c.name : "", r.who, where].filter(Boolean).join("，");
   return `
-    <li class="tx ${r.id === S.freshId ? "fresh" : ""}" style="--c:${c.color}">
+    <li class="tx ${r.id === S.freshId ? "fresh" : ""}">
       <span class="tx-icon">${icon(c.icon, 20)}</span>
       <div style="min-width:0"><div class="tx-name">${esc(r.note || c.name)}</div><div class="tx-meta">${esc(meta)}</div></div>
-      <div class="tx-amt num ${r.type === "income" ? "income" : ""}">${r.type === "income" ? "+" : "−"}${money(r.amount)}</div>
+      <div class="tx-amt num">${r.type === "income" ? "+" : "−"}${money(r.amount)}</div>
     </li>`;
 }
 
@@ -135,7 +100,7 @@ function billList(rows) {
     .map((d) => {
       const list = rows.filter((r) => r.day === d).sort((a, b) => b.time.localeCompare(a.time) || b.id - a.id);
       const out = sum(list.filter((r) => r.type === "expense"));
-      return `<li class="day-row"><span>${dayName(d)}</span>${out ? `<span class="num">${w.expense} ${money(out)}</span>` : ""}</li>${list.map(txRow).join("")}`;
+      return `<li class="day-row"><span>${S.pickedDay ? `共 ${list.length} 笔` : dayName(d)}</span>${out ? `<span class="num">${w.expense} ${money(out)}</span>` : ""}</li>${list.map(txRow).join("")}`;
     })
     .join("")}</ul>`;
 }
@@ -148,14 +113,14 @@ function notice() {
     .map((c) => ({ c, diff: now[c] - (before[c] || 0) }))
     .sort((a, b) => b.diff - a.diff)[0];
   if (!top || top.diff < 100) return "";
-  return `<button type="button" class="note" data-cat="${top.c}">${icon("eye", 20)}<span>${CATS[top.c].name}比上月同期多花 <b class="num">¥${whole(top.diff)}</b></span>${icon("right", 18)}</button>`;
+  return `<button type="button" class="note" data-cat="${top.c}"><span>${CATS[top.c].name}比上月同期多花 <b class="num">¥${whole(top.diff)}</b></span>${icon("right", 16)}</button>`;
 }
 
 function members() {
   const rows = rowsOf(S.scope, S.page === "stats" ? S.kind : "expense");
   const total = sum(rows);
   if (!total) return "";
-  const people = [["小林", "var(--who-1)"], ["小圆", "var(--who-2)"]].map(([n, c]) => ({ n, c, v: sum(rows.filter((r) => r.who === n)) }));
+  const people = [["小林", "var(--tint)"], ["小圆", "#a3a3aa"]].map(([n, c]) => ({ n, c, v: sum(rows.filter((r) => r.who === n)) }));
   return `
     <div class="split" aria-hidden="true">${people.map((p) => (p.v ? `<i style="--c:${p.c};flex:${p.v}"></i>` : "")).join("")}</div>
     <div class="split-key">${people.map((p) => `<div style="--c:${p.c}"><span>${p.n}</span><b class="num">¥${money(p.v)}</b></div>`).join("")}</div>`;
@@ -168,16 +133,16 @@ function homePage() {
   const income = sum(rowsOf(S.scope, "income"));
   const all = rowsOf(S.scope);
   const head = `
-    <header class="top"><div class="house"><img src="mark.png" alt="" /><h1>暖窝一家</h1></div>${scopeSwitch()}</header>
+    <header class="top"><h1>暖窝一家</h1>${scopeSwitch()}</header>
     ${S.mode === "offline" ? `<div class="offline" role="alert"><p>连不上服务器。现在显示的是 17:40 的数据，暂时不能保存新账。</p><button type="button" data-retry>重新连接</button></div>` : ""}`;
 
   if (!all.length) {
     return `<div class="page">${head}
-      <section class="month"><div class="month-label">${MONTH}月${w.expense}</div><div class="month-amt num"><small>¥</small>0.00</div>${strip([])}</section>
-      <section class="blank" style="margin-top:20px"><h2>从今天的第一笔开始</h2><p>早餐、地铁、买菜都行。记下后，今天的柱子就会长出来。</p>
+      <section class="month"><div class="month-label">${MONTH}月${w.expense}</div><div class="month-amt"><small>¥</small>0.00</div></section>
+      <section class="blank"><h2>从今天的第一笔开始</h2><p>早餐、地铁、买菜都行。记下后，每天花了多少会显示在日历上。</p>
         <button type="button" class="primary" data-add style="margin-top:16px;width:100%">记第一笔</button>
         <div class="steps"><button type="button" data-soon="邀请家人">${icon("users")}<span>邀请家人一起记</span>${icon("right", 18)}</button>
-        <button type="button" data-soon="设置预算">${icon("wallet")}<span>定一个每月预算</span>${icon("right", 18)}</button></div>
+        <button type="button" data-soon="设置预算">${icon("target")}<span>定一个每月预算</span>${icon("right", 18)}</button></div>
       </section></div>`;
   }
 
@@ -186,10 +151,9 @@ function homePage() {
   const budget =
     S.scope === "life"
       ? `<div class="budget">
-          <div class="budget-line"><b>${left >= 0 ? `预算还剩 <span class="num" style="color:inherit">¥${whole(left)}</span>` : `<span class="alert">已超预算 ¥${whole(-left)}</span>`}</b>
-          <span class="num">${left >= 0 ? `每天可花约 ¥${whole(left / daysLeft)}` : `预算 ¥${whole(BUDGET)}`}</span></div>
-          <div class="budget-bar ${left < 0 ? "over" : ""}"><i style="width:${Math.min(100, (spent / BUDGET) * 100)}%"></i><em style="left:${(TODAY / DAYS) * 100}%"></em></div>
-          <div class="budget-key">竖线是今天该到的进度</div>
+          <div class="budget-bar ${left < 0 ? "over" : ""}"><i style="width:${Math.min(100, (spent / BUDGET) * 100)}%"></i></div>
+          <div class="budget-line num"><span ${left < 0 ? 'class="alert"' : ""}>${left >= 0 ? `预算还剩 ¥${whole(left)}` : `已超预算 ¥${whole(-left)}`}</span>
+          <span>${left >= 0 ? `每天可花约 ¥${whole(left / daysLeft)}` : `预算 ¥${whole(BUDGET)}`}</span></div>
         </div>`
       : "";
 
@@ -198,15 +162,15 @@ function homePage() {
   return `<div class="page">${head}
     <div class="cols"><div>
       <section class="month" aria-label="本月概况">
-        <div class="month-label"><span>${MONTH}月${w.expense}</span><span>还有 ${DAYS - TODAY} 天</span></div>
-        <div class="month-amt num ${S.freshId ? "bump" : ""}"><small>¥</small>${money(spent)}</div>
-        ${strip(out)}
-        <dl class="facts" style="margin-bottom:0">
-          <div><dt>${w.income}</dt><dd class="num income">+${money(income)}</dd></div>
+        <div class="month-label">${MONTH}月${w.expense}</div>
+        <div class="month-amt"><small>¥</small>${money(spent)}</div>
+        ${budget}
+        <dl class="facts">
+          <div><dt>${w.income}</dt><dd class="num">${money(income)}</dd></div>
           <div><dt>${w.left}</dt><dd class="num ${income - spent < 0 ? "alert" : ""}">${money(income - spent)}</dd></div>
         </dl>
-        ${budget}
       </section>
+      ${calendar(out)}
       <div class="main-only-phone">${notice()}</div>
       <section class="bills" aria-live="polite">
         <div class="bills-head"><h2>${picked ? dayName(picked) : "最近"}</h2>
@@ -215,7 +179,7 @@ function homePage() {
       </section>
     </div>
     <aside class="aside">
-      ${S.scope === "life" ? `<div class="block" style="margin-top:0">${notice().replace('class="note"', 'class="note" style="margin-top:0"')}</div>` : ""}
+      ${S.scope === "life" ? `<div class="block">${notice()}</div>` : ""}
       <div class="block"><div class="block-head"><h2>谁记的</h2><span>本月${w.expense}</span></div>${members()}</div>
       <div class="block"><div class="block-head"><h2>花得最多</h2></div>${ranks(byCat(out), null, spent, 4, false)}</div>
     </aside></div></div>`;
@@ -231,8 +195,7 @@ function ranks(now, before, total, limit = 99, expandable = true) {
       let diff = "";
       if (before) {
         const d = v - (before[c] || 0);
-        const good = S.kind === "expense" ? d < 0 : d > 0;
-        diff = Math.abs(d) < 1 ? "<small>和上月一样</small>" : `<small class="num ${good ? "down" : "up"}">${d > 0 ? "多" : "少"} ${whole(Math.abs(d))}</small>`;
+        diff = Math.abs(d) < 1 ? "<small>和上月一样</small>" : `<small class="num">${d > 0 ? "多" : "少"} ${whole(Math.abs(d))}</small>`;
       } else diff = `<small class="num">${Math.round((v / total) * 100)}%</small>`;
       const open = expandable && S.openCat === c;
       const more = open
@@ -244,9 +207,9 @@ function ranks(now, before, total, limit = 99, expandable = true) {
             .join("")}</div>`
         : "";
       const body = `<span class="tx-icon">${icon(cat.icon, 20)}</span>
-        <span style="min-width:0"><span class="rank-name">${cat.name}</span><span class="rank-bar" style="display:block"><i style="width:${(v / max) * 100}%"></i></span></span>
+        <span style="min-width:0">${cat.name}<span class="rank-bar"><i style="width:${(v / max) * 100}%"></i></span></span>
         <span class="rank-val"><b class="num">${money(v)}</b>${diff}</span>`;
-      return `<li style="--c:${cat.color}">${
+      return `<li>${
         expandable ? `<button type="button" class="rank" data-open="${c}" aria-expanded="${open}">${body}</button>` : `<div class="rank">${body}</div>`
       }${more}</li>`;
     })
@@ -290,7 +253,7 @@ function statsPage() {
         <strong class="num">${month ? `${YEAR}年${MONTH}月` : `${YEAR}年`}</strong>
         <button type="button" aria-label="${month ? "下个月" : "下一年"}" disabled>${icon("right", 20)}</button></div>
       <div class="switch" role="group" aria-label="时间范围">${[["month", "月"], ["year", "年"]]
-        .map(([id, l]) => `<button type="button" class="hit" style="min-width:48px" data-range="${id}" aria-pressed="${S.range === id}">${l}</button>`)
+        .map(([id, l]) => `<button type="button" data-range="${id}" aria-pressed="${S.range === id}">${l}</button>`)
         .join("")}</div>
     </div>
     <div class="tabs" role="group" aria-label="收支类型">${["expense", "income"]
@@ -348,8 +311,8 @@ function drawChart(hover = null) {
         const h = Math.max(3, (v / max) * (bottom - 24));
         const now = i + 1 === MONTH;
         const top = v === max || now;
-        return `<rect x="${i * step + step * 0.2}" y="${bottom - h}" width="${step * 0.6}" height="${h}" rx="4" style="fill:var(${now ? "--now" : "--bar"})"/>
-          ${top ? `<text x="${i * step + step / 2}" y="${bottom - h - 8}" text-anchor="${i === 11 ? "end" : "middle"}" ${i === 11 ? `dx="${step * 0.3}"` : ""}>${whole(v)}</text>` : ""}
+        return `<rect x="${i * step + step * 0.2}" y="${bottom - h}" width="${step * 0.6}" height="${h}" rx="5" style="fill:${now ? "var(--tint)" : "#c7c7cd"}"/>
+          ${top ? `<text x="${i * step + step / 2}" y="${bottom - h - 8}" text-anchor="middle">${whole(v)}</text>` : ""}
           <text x="${i * step + step / 2}" y="${H - 4}" text-anchor="middle">${i + 1}</text>`;
       })
       .join("")}</svg>`;
@@ -366,15 +329,15 @@ function drawChart(hover = null) {
   const label = words(S.scope)[S.kind];
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="本月与上月累计${label}对比，到${TODAY}日本月${whole(now[TODAY - 1])}元，上月${whole(prev[TODAY - 1])}元">
     <line x1="0" x2="${W}" y1="${bottom}" y2="${bottom}" style="stroke:var(--line)"/>
-    ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" style="stroke:var(--cap)" stroke-width="1.5"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
-    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--brand)" opacity="0.08"/>
-    <path d="${path(prev)}" fill="none" style="stroke:var(--prev)" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"/>
-    <path d="${path(now)}" fill="none" style="stroke:var(--brand)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" stroke="#8e8e93" stroke-width="1"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
+    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--tint)" opacity="0.07"/>
+    <path d="${path(prev)}" fill="none" stroke="#a3a3aa" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${path(now)}" fill="none" style="stroke:var(--tint)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <line x1="${x(at)}" x2="${x(at)}" y1="12" y2="${bottom}" style="stroke:var(--ink)" stroke-width="1" opacity="${hover ? 0.5 : 0}"/>
-    ${at <= PREV_DAYS ? `<circle cx="${x(at)}" cy="${y(prev[at - 1])}" r="${hover ? 4 : 0}" style="fill:var(--prev)"/>` : ""}
-    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--brand);stroke:var(--ground)" stroke-width="2"/>
+    ${at <= PREV_DAYS ? `<circle cx="${x(at)}" cy="${y(prev[at - 1])}" r="${hover ? 4 : 0}" fill="#a3a3aa"/>` : ""}
+    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--tint);stroke:var(--ground)" stroke-width="2"/>
     ${[1, 8, 15, 22, 31].map((d) => `<text x="${x(d)}" y="${H - 4}" text-anchor="${d === 1 ? "start" : d === 31 ? "end" : "middle"}">${d}</text>`).join("")}</svg>`;
-  $("#legend").innerHTML = `<span><i></i>${hover ? `${at} 日，` : ""}本月 <b class="num">${whole(now[at - 1])}</b></span><span><i class="prev"></i>上月 <b class="num">${whole(prev[at - 1])}</b></span>${capped ? '<span><i class="cap"></i>预算</span>' : ""}`;
+  $("#legend").innerHTML = `<span><i></i>${hover ? `${at} 日，` : ""}本月 <b class="num">${whole(now[at - 1])}</b></span><span><i class="prev"></i>上月 <b class="num">${whole(prev[at - 1])}</b></span>`;
 }
 
 /* ---------- 记一笔 ---------- */
@@ -421,12 +384,12 @@ function renderAdd() {
   const scrollTop = $(".chips")?.scrollLeft || 0;
   $(".add").innerHTML = `
     <div class="add-head"><button type="button" data-close>关闭</button>
-      <div class="switch" role="group" aria-label="类型">${["expense", "income"].map((k) => `<button type="button" class="hit" data-type="${k}" aria-pressed="${d.type === k}">${w[k]}</button>`).join("")}</div>
-      <button type="button" class="ledger" data-pick="ledger" aria-expanded="${d.pick === "ledger"}" aria-label="账本：${ledger.name}">${ledger.name}${icon("right", 14)}</button></div>
-    <div class="add-amt num" aria-live="polite"><small>¥</small>${d.amount ? esc(d.amount) : '<span class="ghost">0</span>'}<i aria-hidden="true"></i></div>
+      <div class="switch" role="group" aria-label="类型">${["expense", "income"].map((k) => `<button type="button" data-type="${k}" aria-pressed="${d.type === k}">${w[k]}</button>`).join("")}</div>
+      <button type="button" class="ledger" data-pick="ledger" aria-expanded="${d.pick === "ledger"}" aria-label="账本：${ledger.name}">${ledger.name}${icon("down", 14)}</button></div>
+    <div class="add-amt" aria-live="polite"><small>¥</small>${d.amount ? esc(d.amount) : '<span class="ghost">0</span>'}<i aria-hidden="true"></i></div>
     <div class="add-body">
       <div class="cats" role="group" aria-label="分类">${cats
-        .map((c) => `<button type="button" class="cat" style="--c:${CATS[c].color}" data-pickcat="${c}" aria-pressed="${d.cat === c}"><span class="tx-icon">${icon(CATS[c].icon, 20)}</span>${CATS[c].name}</button>`)
+        .map((c) => `<button type="button" class="cat" data-pickcat="${c}" aria-pressed="${d.cat === c}"><span class="tx-icon">${icon(CATS[c].icon, 20)}</span>${CATS[c].name}</button>`)
         .join("")}</div>
       <div class="chips">${chip("day", "calendar", d.day === TODAY - 2 ? "前天" : dayName(d.day))}${chip("note", "pen", d.note || "备注")}${chip("account", "wallet", account.name)}</div>
       ${d.pick ? `<div class="options">${opts[d.pick]()}</div>` : ""}
@@ -516,7 +479,6 @@ function render() {
   else main.innerHTML = `<div class="page later"><h1>${S.page === "bills" ? "账单" : "我的"}</h1><p>这一页还没画。首页、记账、统计定稿后，会按同一套规范来做。</p></div>`;
   main.scrollTop = top;
   drawChart();
-  bindStrip();
 }
 function go(page) {
   S.page = page;
@@ -526,46 +488,13 @@ function go(page) {
   $("#main").scrollTop = 0;
 }
 
-function pickDay(d) {
-  d = Math.max(1, Math.min(TODAY, d));
-  if (d === S.pickedDay) return;
-  S.pickedDay = d;
-  S.freshId = null;
-  const focused = document.activeElement?.id === "strip";
-  render();
-  if (focused) $("#strip").focus({ preventScroll: true });
-}
-let stripDrag = false;
-function bindStrip() {
-  const el = $("#strip");
-  if (!el) return;
-  el.addEventListener("pointerdown", (e) => {
-    stripDrag = true;
-    el.focus({ preventScroll: true });
-    dayFrom(e);
-  });
-  el.addEventListener("keydown", (e) => {
-    const cur = S.pickedDay || TODAY;
-    const to = { ArrowLeft: cur - 1, ArrowDown: cur - 1, ArrowRight: cur + 1, ArrowUp: cur + 1, Home: 1, End: TODAY }[e.key];
-    if (to) {
-      e.preventDefault();
-      pickDay(to);
-    }
-  });
-}
-function dayFrom(e) {
-  const b = $("#strip")?.getBoundingClientRect();
-  if (b) pickDay(Math.floor(((e.clientX - b.left) / b.width) * DAYS) + 1);
-}
 window.addEventListener("pointermove", (e) => {
-  if (stripDrag) return dayFrom(e);
   const c = e.target.closest?.("#chart[data-kind=month]");
   if (c) {
     const b = c.getBoundingClientRect();
     drawChart(Math.max(1, Math.min(TODAY, Math.round(((e.clientX - b.left - 6) / (b.width - 12)) * (DAYS - 1)) + 1)));
   } else if ($("#chart[data-kind=month]")) drawChart();
 });
-["pointerup", "pointercancel"].forEach((n) => window.addEventListener(n, () => (stripDrag = false)));
 
 /* 每次操作都会重画界面；键盘触发时把焦点放回同一个按钮 */
 document.addEventListener("click", (e) => {
@@ -580,19 +509,15 @@ document.addEventListener("click", (e) => {
 function act(b) {
   const x = b.dataset;
   if (b.closest(".review")) {
-    if (x.skin) {
-      $("#device").dataset.skin = x.skin;
-      history.replaceState(null, "", `#${x.skin}`);
-    }
     if (x.device) $("#device").dataset.device = x.device;
     if (x.state) {
       S.mode = x.state;
       S.rows = x.state === "empty" ? [] : [...SAMPLE];
       S.pickedDay = S.freshId = S.draft = S.openCat = null;
+      S.calOpen = false;
       S.page = "home";
     }
     b.parentElement.querySelectorAll("button").forEach((n) => n.setAttribute("aria-pressed", n === b));
-    if (x.skin) return drawChart();
     if (!$("#layer").hidden) closeAdd();
     return render();
   }
@@ -600,6 +525,8 @@ function act(b) {
   if (x.go) return go(x.go);
   if ("add" in x) return openAdd();
   if (x.scope) { S.scope = x.scope; S.pickedDay = S.freshId = S.openCat = null; return render(); }
+  if ("cal" in x) { S.calOpen = !S.calOpen; return render(); }
+  if (x.day) { S.pickedDay = S.pickedDay === Number(x.day) ? null : Number(x.day); S.freshId = null; return render(); }
   if ("clearDay" in x) { S.pickedDay = null; return render(); }
   if (x.cat) { S.kind = "expense"; S.range = "month"; S.openCat = x.cat; go("stats"); return $(`[data-open="${x.cat}"]`).scrollIntoView({ block: "center" }); }
   if ("retry" in x) { S.mode = "normal"; document.querySelectorAll("[data-state]").forEach((n) => n.setAttribute("aria-pressed", n.dataset.state === "normal")); render(); return toast("已连上，数据是最新的"); }
@@ -633,9 +560,6 @@ document.addEventListener("keydown", (e) => {
   if (/^[0-9.]$/.test(e.key)) { e.preventDefault(); tapKey(e.key); $(".add").focus(); }
   if (e.key === "Backspace") { e.preventDefault(); tapKey("back"); $(".add").focus(); }
 });
-
-const fromLink = $(`.review [data-skin="${CSS.escape(location.hash.slice(1))}"]`);
-if (fromLink) act(fromLink);
 
 new ResizeObserver(() => drawChart()).observe($("#device"));
 render();
