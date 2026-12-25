@@ -772,7 +772,7 @@ def list_tx(
     q = q.filter(Transaction.ledger_id.in_(visible or [0]))
     safe_limit = max(1, min(int(limit or 200), 500))
     safe_offset = max(0, int(offset or 0))
-    rows = q.order_by(Transaction.occurred_at.desc()).offset(safe_offset).limit(safe_limit).all()
+    rows = q.order_by(Transaction.occurred_at.desc(), Transaction.id.desc()).offset(safe_offset).limit(safe_limit).all()
     return [tx_out(t, db) for t in rows]
 
 
@@ -883,6 +883,41 @@ def _calendar_person(db: Session, owner_user_id: int | None) -> dict | None:
     return {"id": who.id, "display_name": who.display_name, "avatar_color": who.avatar_color}
 
 
+def _daily_totals(
+    db: Session,
+    hid: int,
+    ledger_ids: list[int],
+    start: datetime,
+    end: datetime,
+    owner_user_id: int | None = None,
+) -> list[dict]:
+    """区间内每天的收入、支出、结余和笔数，只返回有流水的日子。"""
+    if not ledger_ids:
+        return []
+    q = db.query(Transaction.occurred_at, Transaction.type, Transaction.amount).filter(
+        Transaction.household_id == hid,
+        Transaction.ledger_id.in_(ledger_ids),
+        Transaction.occurred_at >= start,
+        Transaction.occurred_at < end,
+    )
+    if owner_user_id is not None:
+        q = q.filter(Transaction.user_id == owner_user_id)
+    days: dict[str, dict] = {}
+    for occurred_at, tx_type, amount in q.all():
+        key = occurred_at.strftime("%Y-%m-%d")
+        cell = days.setdefault(key, {"date": key, "income": 0.0, "expense": 0.0, "count": 0})
+        cell["count"] += 1
+        cell["income" if tx_type == "income" else "expense"] += float(amount)
+    out = []
+    for key in sorted(days):
+        cell = days[key]
+        cell["income"] = round(cell["income"], 2)
+        cell["expense"] = round(cell["expense"], 2)
+        cell["balance"] = round(cell["income"] - cell["expense"], 2)
+        out.append(cell)
+    return out
+
+
 @app.get("/api/v1/calendar/month")
 def calendar_month(
     year: Optional[int] = None,
@@ -900,35 +935,9 @@ def calendar_month(
         raise HTTPException(400, "月份无效")
     start, end = month_range(year, month)
     lids = _visible_ledger_ids(db, user, scope)
-    days_map: dict[str, dict] = {}
-    if lids:
-        q = db.query(Transaction).filter(
-            Transaction.household_id == user.household_id,
-            Transaction.ledger_id.in_(lids),
-            Transaction.occurred_at >= start,
-            Transaction.occurred_at < end,
-        )
-        if owner_user_id is not None:
-            _assert_same_household_member(db, user, owner_user_id)
-            q = q.filter(Transaction.user_id == owner_user_id)
-        rows = q.all()
-        for tx in rows:
-            key = tx.occurred_at.strftime("%Y-%m-%d")
-            cell = days_map.setdefault(
-                key, {"date": key, "income": 0.0, "expense": 0.0, "count": 0}
-            )
-            cell["count"] += 1
-            if tx.type == "income":
-                cell["income"] += float(tx.amount)
-            else:
-                cell["expense"] += float(tx.amount)
-    days = []
-    for key in sorted(days_map):
-        cell = days_map[key]
-        cell["income"] = round(cell["income"], 2)
-        cell["expense"] = round(cell["expense"], 2)
-        cell["balance"] = round(cell["income"] - cell["expense"], 2)
-        days.append(cell)
+    if owner_user_id is not None:
+        _assert_same_household_member(db, user, owner_user_id)
+    days = _daily_totals(db, user.household_id, lids, start, end, owner_user_id)
     income = round(sum(d["income"] for d in days), 2)
     expense = round(sum(d["expense"] for d in days), 2)
     return {
@@ -955,7 +964,7 @@ def calendar_year(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
-    """按月汇总：一年里各月收支一眼看完。owner_user_id 按记账人过滤。"""
+    """一年里各月、各天的收支。owner_user_id 按记账人过滤。"""
     now = datetime.now()
     year = year or now.year
     lids = _visible_ledger_ids(db, user, scope)
@@ -994,6 +1003,9 @@ def calendar_year(
             "balance": round(year_income - year_expense, 2),
         },
         "months": months,
+        "days": _daily_totals(
+            db, hid, lids, datetime(year, 1, 1), datetime(year + 1, 1, 1), owner_user_id
+        ),
     }
 
 
@@ -1090,7 +1102,9 @@ def dashboard(
             }
         )
 
-    def _category_breakdown(ledger_ids: list[int], tx_type: str):
+    def _category_breakdown(
+        ledger_ids: list[int], tx_type: str, start: datetime = start, end: datetime = end
+    ):
         cat_rows = (
             db.query(
                 Category.name,
@@ -1127,6 +1141,30 @@ def dashboard(
     by_category_income = _category_breakdown(family_ids, "income")
     by_category_business = _category_breakdown(biz_ids, "expense")
     by_category_business_income = _category_breakdown(biz_ids, "income")
+
+    # 本月还没过完时只和上月的同几天比，避免半个月对整月
+    previous = None
+    if not is_year:
+        _, _, p_start, p_end = _prev_period(year, month, False)
+        until_day = None
+        if (year, month) == (now.year, now.month):
+            until_day = now.day
+            p_end = min(p_end, p_start + timedelta(days=until_day))
+        previous = {
+            "until_day": until_day,
+            "family": {
+                "income": _sum(db, hid, family_ids, p_start, p_end, "income"),
+                "expense": _sum(db, hid, family_ids, p_start, p_end, "expense"),
+            },
+            "business": {
+                "income": _sum(db, hid, biz_ids, p_start, p_end, "income"),
+                "expense": _sum(db, hid, biz_ids, p_start, p_end, "expense"),
+            },
+            "by_category": _category_breakdown(family_ids, "expense", p_start, p_end),
+            "by_category_income": _category_breakdown(family_ids, "income", p_start, p_end),
+            "by_category_business": _category_breakdown(biz_ids, "expense", p_start, p_end),
+            "by_category_business_income": _category_breakdown(biz_ids, "income", p_start, p_end),
+        }
 
     trend = []
     if is_year:
@@ -1189,14 +1227,14 @@ def dashboard(
     recent = (
         db.query(Transaction)
         .filter(Transaction.household_id == hid, Transaction.ledger_id.in_(family_ids or [0]))
-        .order_by(Transaction.occurred_at.desc())
+        .order_by(Transaction.occurred_at.desc(), Transaction.id.desc())
         .limit(8)
         .all()
     )
     recent_biz = (
         db.query(Transaction)
         .filter(Transaction.household_id == hid, Transaction.ledger_id.in_(biz_ids or [0]))
-        .order_by(Transaction.occurred_at.desc())
+        .order_by(Transaction.occurred_at.desc(), Transaction.id.desc())
         .limit(5)
         .all()
     )
@@ -1233,6 +1271,7 @@ def dashboard(
         "by_category_income": by_category_income,
         "by_category_business": by_category_business,
         "by_category_business_income": by_category_business_income,
+        "previous": previous,
         "trend": trend,
         "budgets": budget_out,
         "recent": [tx_out(t, db) for t in recent],
@@ -1257,12 +1296,13 @@ def _category_breakdown_range(
     end: datetime,
     tx_type: str,
 ) -> list[dict]:
+    """按分类名合计：个人账本和家庭账本各有一套同名分类，分析时算同一类。"""
     cat_rows = (
         db.query(
-            Category.id,
+            func.min(Category.id),
             Category.name,
-            Category.icon,
-            Category.color,
+            func.min(Category.icon),
+            func.min(Category.color),
             func.sum(Transaction.amount),
             func.count(Transaction.id),
         )
@@ -1274,7 +1314,7 @@ def _category_breakdown_range(
             Transaction.occurred_at >= start,
             Transaction.occurred_at < end,
         )
-        .group_by(Category.id)
+        .group_by(Category.name)
         .order_by(func.sum(Transaction.amount).desc())
         .all()
     )
@@ -1864,26 +1904,17 @@ def _resolve_member(db: Session, household_id: int, wechat_alias: str | None, us
 
 
 def _pick_ledger(db: Session, actor: User, hint: str | None) -> Ledger:
-    hid = actor.household_id
+    """同类账本有好几本时记到最早建的那本。"""
     hint = hint or "personal"
-    if hint == "family":
-        return db.query(Ledger).filter(Ledger.household_id == hid, Ledger.type == "family").one()
-    if hint == "business":
-        row = (
-            db.query(Ledger)
-            .filter(Ledger.household_id == hid, Ledger.type == "business")
-            .first()
-        )
-        if not row:
-            raise HTTPException(400, "尚未创建经营账本")
-        return row
-    row = (
-        db.query(Ledger)
-        .filter(Ledger.household_id == hid, Ledger.type == "personal", Ledger.owner_user_id == actor.id)
-        .one_or_none()
-    )
+    q = db.query(Ledger).filter(Ledger.household_id == actor.household_id, Ledger.type == hint)
+    if hint == "personal":
+        q = q.filter(Ledger.owner_user_id == actor.id)
+    row = q.order_by(Ledger.id).first()
     if not row:
-        raise HTTPException(400, "该成员没有个人账本")
+        raise HTTPException(
+            400,
+            {"family": "尚未创建家庭账本", "business": "尚未创建经营账本"}.get(hint, "该成员没有个人账本"),
+        )
     return row
 
 

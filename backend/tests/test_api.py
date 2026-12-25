@@ -244,6 +244,13 @@ def test_calendar_month_and_year():
         ybody = year.json()
         assert len(ybody["months"]) == 12
         assert ybody["summary"]["income"] >= 0
+        # 全年每日数据要和各月合计对得上，整年日历靠它上色
+        month_days = [d for d in ybody["days"] if d["date"].startswith(f"{now.year}-{now.month:02d}-")]
+        assert month_days == body["days"]
+        for m in ybody["months"]:
+            in_month = [d for d in ybody["days"] if int(d["date"][5:7]) == m["month"]]
+            assert abs(sum(d["expense"] for d in in_month) - m["expense"]) < 0.01
+            assert abs(sum(d["income"] for d in in_month) - m["income"]) < 0.01
 
         day = client.get(
             f"/api/v1/transactions?year={now.year}&month={now.month}&day=1&limit=50",
@@ -268,7 +275,82 @@ def test_calendar_month_and_year():
             f"/api/v1/calendar/month?year={now.year}&month={now.month}&owner_user_id={me['id']}",
             headers=yuan_headers,
         )
-        assert peek.status_code == 403
+        # 按记账人筛选对全家开放，结果仍只含自己看得见的账本
+        assert peek.status_code == 200
+        assert peek.json()["person"]["id"] == me["id"]
+
+
+def test_dashboard_compares_same_days_of_previous_month():
+    from datetime import datetime, timedelta
+
+    with TestClient(app) as client:
+        res = client.post("/api/v1/auth/login", json={"username": "lin", "password": "luckynote"})
+        if res.status_code != 200:
+            res = client.post("/api/v1/auth/login", json={"username": "lin", "password": "luckynote2"})
+        headers = {"Authorization": f"Bearer {res.json()['token']}"}
+        now = datetime.now()
+        prev_start = (now.replace(day=1) - timedelta(days=1)).replace(day=1)
+
+        def dash(y, m):
+            return client.get(f"/api/v1/dashboard?year={y}&month={m}", headers=headers).json()
+
+        before = dash(now.year, now.month)["previous"]
+        assert before["until_day"] == now.day
+        ledger = client.get("/api/v1/ledgers", headers=headers).json()[0]
+        account = client.get("/api/v1/accounts", headers=headers).json()[0]
+        cat = next(
+            c
+            for c in client.get("/api/v1/categories", headers=headers).json()
+            if c["ledger_type"] == ledger["type"] and c["kind"] == "expense"
+        )
+
+        def add(day, amount):
+            created = client.post(
+                "/api/v1/transactions",
+                headers=headers,
+                json={
+                    "type": "expense",
+                    "amount": amount,
+                    "ledger_id": ledger["id"],
+                    "account_id": account["id"],
+                    "category_id": cat["id"],
+                    "occurred_at": f"{prev_start:%Y-%m}-{day:02d}T12:00:00",
+                },
+            )
+            assert created.status_code == 200
+            return created.json()["id"]
+
+        ids = [add(1, 11)]
+        expected = before["family"]["expense"] + 11
+        prev_days = (now.replace(day=1) - timedelta(days=1)).day
+        if now.day < prev_days:
+            ids.append(add(prev_days, 500))  # 还没到的日子不能算进同期
+        after = dash(now.year, now.month)["previous"]
+        assert abs(after["family"]["expense"] - expected) < 0.01
+        assert abs(sum(c["value"] for c in after["by_category"]) - expected) < 0.01
+
+        # 看过去的月份时，和前一个整月比
+        assert dash(prev_start.year, prev_start.month)["previous"]["until_day"] is None
+        year = client.get(f"/api/v1/dashboard?year={now.year}&granularity=year", headers=headers).json()
+        assert year["previous"] is None
+        for tx_id in ids:
+            client.delete(f"/api/v1/transactions/{tx_id}", headers=headers)
+
+
+def test_ai_ingest_with_several_personal_ledgers():
+    with TestClient(app) as client:
+        res = client.post("/api/v1/auth/login", json={"username": "lin", "password": "luckynote"})
+        if res.status_code != 200:
+            res = client.post("/api/v1/auth/login", json={"username": "lin", "password": "luckynote2"})
+        headers = {"Authorization": f"Bearer {res.json()['token']}"}
+        first = next(x for x in client.get("/api/v1/ledgers", headers=headers).json() if x["type"] == "personal")
+        extra = client.post("/api/v1/ledgers", headers=headers, json={"name": "第二本", "type": "personal"}).json()
+        ingest = client.post("/api/v1/ai/ingest", headers=headers, json={"text": "午餐花了 35，记我账上"})
+        assert ingest.status_code == 200
+        tx = ingest.json()["transactions"][0]
+        assert tx["ledger_id"] == first["id"]
+        client.delete(f"/api/v1/transactions/{tx['id']}", headers=headers)
+        client.delete(f"/api/v1/ledgers/{extra['id']}", headers=headers)
 
 
 def test_insights_month_and_year():
@@ -296,6 +378,8 @@ def test_insights_month_and_year():
         assert isinstance(body["savings_hints"], list)
         assert "summary_text" in body
         assert body["summary_text"]
+        names = [c["name"] for c in body["categories"]]
+        assert len(names) == len(set(names))
 
         year = client.get(
             f"/api/v1/insights?year={now.year}&granularity=year&scope=life&kind=expense",
