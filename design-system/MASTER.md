@@ -1,37 +1,39 @@
-# luckynest Design System
+# luckynest 设计规范
 
-Aligned to `docs/prototypes/luckynest-app.html` + brand logo.
-Audited with `.cursor/skills/ui-design` + `frontend-design-pro` (design-ui-prototype kit).
+定稿见 `docs/prototypes/v2/`（浏览器直接打开 `index.html`）。色值以 `frontend/src/styles.css` 开头的变量为准，这里只写用法。
 
-## Tokens
+## 气质
 
-```css
---bg:#f7f7fc; --paper:#ffffff;
---ink:#29263e; --ink2:#77748a; --ink3:#77748a;
---line:#eceaf3;
---brand:#a99ae8; --brand-mid:#8270d8; --brand-d:#6855be; --brand-l:#f0ecfc;
---hero-grad: linear-gradient(105deg,#f9e6f3,#eae4fc,#e2edfd);
---teal:#c1e7dc; --teal-d:#2e9e78; --amber:#ffd98a; --red:#ff9d9d; --red-d:#d45a5a;
---space-1..6 (4→32px); --text-xs..2xl (1.25 scale); --touch:44px;
---ease: cubic-bezier(0.16, 1, 0.3, 1);
-```
+苹果原生的极简，但温馨可爱：大留白、层级清楚、重要数字用大字号。白色圆角卡片、柔和阴影、细边框，首页配卡通小房子插画（`/brand/house.webp`）。
 
-## Brand
+## 颜色
 
-- Name: **luckynest**（视觉对齐 Figma「暖暖账本」，产品名不变）
-- Tagline: 每一笔，都是认真生活的印记
-- Logo: `/brand/luckynest-logo.png` · mark `/brand/luckynest-mark.png`
-- Font: Noto Sans SC (+ Inter for amounts); fallback PingFang SC / Microsoft YaHei
+| 用途 | 变量 | 说明 |
+| --- | --- | --- |
+| 主色 | `--action` `--tint` `--chart` | 薄荷绿，和 logo 一致。亮薄荷只做底色，上面压深色字；薄荷色文字用 `--tint` |
+| 选中态、加号 | `--solid` | 浅色下是黑，深色下是白 |
+| 点缀 | `--violet` `--cyan` `--orange` 等 | 每种有三档：本色画图标，`-bg` 做图标底和色块，`-soft` 用于环形图 |
+| 日历深浅 | `--heat-1` 到 `--heat-4` | 当天花得越多颜色越深 |
 
-## Nav
+每个分类固定一个图标和一种颜色，对照表在 `frontend/src/lib.js` 的 `CATEGORY`。不要大面积用实心橙色或其他突出的颜色。
 
-首页 · 账单 · 记账 · 统计 · 我的  
-（日历查账 / 账户资产为首页快捷入口，二级页）
+## 尺寸
 
-## Quality gates (from ui-design)
+- 圆角：卡片 22，按钮 16，输入框 14
+- 间距：页边距 20，卡片之间 14
+- 字体：SF Pro + 苹方，不加载外部字体；字号用 `--t-12` 到 `--t-46`，金额加 `.num`（等宽数字）
+- 触控区不小于 44px，文字对比度不低于 4.5:1
 
-- Caption/secondary text ≥ 4.5:1 on `--bg` / white
-- Primary buttons use `--brand-d` / `--seal-deep` so white label passes AA
-- Touch targets ≥ 44px
-- Focus rings brand-lavender (no leftover seal-red)
-- `prefers-reduced-motion` respected
+## 导航
+
+手机是悬浮的五栏底栏：首页、账单、加号、统计、我的。860px 以上换成左侧栏，按 N 记一笔。日历查账、账户资产、预算、家庭成员从首页快捷入口进。
+
+## 图标与图表
+
+- 图标是 [Phosphor](https://phosphoricons.com)（MIT），收在 `frontend/src/icons.js`，按需添加
+- 图表用 `ui.jsx` 里的 `Ring` 和 `LineChart`，不用柱状图，不引图表库
+- logo 改动后运行 `npm run icons` 重新导出各尺寸图标
+
+## 动效
+
+弹层上滑和页面切换用 `--spring`，时长 180 到 420ms；系统开了“减弱动态效果”时全部关掉。
