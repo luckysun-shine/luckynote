@@ -6,7 +6,8 @@ services:
     ports:
       - "8907:8907"
     environment:
-      LUCKYNOTE_SECRET: ${LUCKYNOTE_SECRET:-please-change-me}
+      # 留空时自动生成并保存在数据卷里
+      LUCKYNOTE_SECRET: ${LUCKYNOTE_SECRET:-}
       LUCKYNOTE_DATA_DIR: /data
       TZ: Asia/Shanghai
     volumes:

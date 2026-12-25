@@ -23,6 +23,12 @@ docker compose up -d --build
 # 手机：同一 Wi-Fi 下打开 http://NAS的局域网IP:8907
 ```
 
+## 登录密钥
+
+不用设置，首次启动会自动生成一个随机密钥并保存在数据卷里。想自己指定时，在项目目录的 `.env` 里写 `LUCKYNOTE_SECRET=一串足够长的随机字符`。
+
+以前没有设置过密钥的，更新后所有人需要重新登录一次，账目不受影响。
+
 ## NAS 更新与数据保留
 
 账本数据保存在 Docker **数据卷** `luckynote-data` 中，挂载到容器内的 `/data`，与程序镜像分离。因此 **正常更新不会清空已有数据**。
@@ -35,6 +41,7 @@ docker compose up -d --build
 | `uploads/` | 用户头像、账本封面图 |
 | `backups/` | 手动 / 定时备份 zip |
 | `backup-config.json` | 定时备份设置 |
+| `secret.key` | 登录密钥，首次启动时自动生成，不要外传 |
 
 ### 推荐更新步骤（保留数据）
 
