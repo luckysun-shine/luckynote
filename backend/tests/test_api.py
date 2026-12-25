@@ -275,7 +275,9 @@ def test_calendar_month_and_year():
             f"/api/v1/calendar/month?year={now.year}&month={now.month}&owner_user_id={me['id']}",
             headers=yuan_headers,
         )
-        assert peek.status_code == 403
+        # 按记账人筛选对全家开放，结果仍只含自己看得见的账本
+        assert peek.status_code == 200
+        assert peek.json()["person"]["id"] == me["id"]
 
 
 def test_dashboard_compares_same_days_of_previous_month():
