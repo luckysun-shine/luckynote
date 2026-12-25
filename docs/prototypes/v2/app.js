@@ -16,6 +16,7 @@ const S = {
   rows: [...SAMPLE],
   pickedDay: null,
   calOpen: false,
+  theme: "auto",
   freshId: null,
   kind: "expense",
   range: "month",
@@ -41,11 +42,11 @@ const words = (scope) =>
 /* ---------- 导航 ---------- */
 function renderNav() {
   const item = (id, label) =>
-    `<button type="button" class="nav-item" data-go="${id}" ${S.page === id ? 'aria-current="page"' : ""}>${icon(S.page === id ? id : `${id}Line`, 25)}<span>${label}</span></button>`;
+    `<button type="button" class="nav-item" data-go="${id}" ${S.page === id ? 'aria-current="page"' : ""}>${icon(id)}<span>${label}</span></button>`;
   $("#nav").innerHTML = `
     <div class="nav-brand"><img src="mark.svg" alt="" />luckynest</div>
     ${item("home", "首页")}${item("bills", "账单")}
-    <button type="button" class="nav-add" data-add aria-label="记一笔">${icon("plus", 22)}<span>记一笔</span><kbd>N</kbd></button>
+    <button type="button" class="nav-add" data-add aria-label="记一笔">${icon("plus")}<span>记一笔</span><kbd>N</kbd></button>
     ${item("stats", "统计")}${item("me", "我的")}`;
 }
 
@@ -56,6 +57,21 @@ const scopeSwitch = () => `
       .join("")}
   </div>`;
 
+const scene = () => `
+  <svg class="scene" viewBox="0 0 120 84" aria-hidden="true">
+    <ellipse cx="62" cy="76" rx="56" ry="6" style="fill:var(--soil)"/>
+    <path d="M22 76V58" style="stroke:var(--roof)" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="48" r="14" style="fill:var(--leaf)"/>
+    <path d="M78 26V14h9v20" style="fill:var(--roof)"/>
+    <path d="M44 40h52v34a2 2 0 0 1-2 2H46a2 2 0 0 1-2-2z" style="fill:var(--wall)"/>
+    <path d="M36.500 41 67 15.500a5 5 0 0 1 6 0L103.500 41a3 3 0 0 1-2 5h-63a3 3 0 0 1-2-5z" style="fill:var(--roof)"/>
+    <rect x="52" y="53" width="15" height="13" rx="3" style="fill:var(--window)"/><path d="M59.500 53v13M52 59.500h15" style="stroke:var(--wall)" stroke-width="1.500"/>
+    <path d="M76 76V60a6 6 0 0 1 12 0v16z" style="fill:var(--window)"/><circle cx="85" cy="68" r="1.200" style="fill:var(--roof)"/>
+  </svg>`;
+const hello = () => {
+  const h = new Date().getHours();
+  return h < 5 ? "夜深了" : h < 11 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好";
+};
+
 /* ---------- 首页 ---------- */
 function calendar(rows) {
   const days = byDay(rows, DAYS);
@@ -65,10 +81,10 @@ function calendar(rows) {
   const week = Math.floor((lead + (S.pickedDay || TODAY) - 1) / 7);
   const shown = S.calOpen ? cells : cells.slice(week * 7, week * 7 + 7);
   return `
-    <section class="cal" aria-label="每天${label}">
-      <div class="cal-head"><h2>每天${label}</h2>
-        <button type="button" class="link cal-toggle" data-cal aria-expanded="${S.calOpen}">${S.calOpen ? "只看一周" : "看整月"}${icon("down", 14)}</button></div>
-      <div class="cal-grid">${[..."一二三四五六日"].map((d) => `<span aria-hidden="true">${d}</span>`).join("")}${shown
+    <section class="card cal" aria-label="每天${label}">
+      <div class="card-head"><h2>每天${label}</h2>
+        <button type="button" class="link cal-toggle" data-cal aria-expanded="${S.calOpen}">${S.calOpen ? "只看一周" : "看整月"}${icon("down", 16)}</button></div>
+      <div class="cal-grid ${S.calMoved ? "grow" : ""}">${[..."一二三四五六日"].map((d) => `<span aria-hidden="true">${d}</span>`).join("")}${shown
         .map((d) => {
           if (!d) return "<div></div>";
           const v = days[d - 1];
@@ -87,7 +103,7 @@ function txRow(r) {
   const meta = [r.note ? c.name : "", r.who, where].filter(Boolean).join("，");
   return `
     <li class="tx ${r.id === S.freshId ? "fresh" : ""}">
-      <span class="tx-icon">${icon(c.icon, 20)}</span>
+      <span class="tx-icon">${icon(c.icon, 22)}</span>
       <div style="min-width:0"><div class="tx-name">${esc(r.note || c.name)}</div><div class="tx-meta">${esc(meta)}</div></div>
       <div class="tx-amt num">${r.type === "income" ? "+" : "−"}${money(r.amount)}</div>
     </li>`;
@@ -96,7 +112,7 @@ function txRow(r) {
 function billList(rows) {
   const days = [...new Set(rows.map((r) => r.day))].sort((a, b) => b - a);
   const w = words(S.scope);
-  return `<ul class="sheet-list">${days
+  return `<ul>${days
     .map((d) => {
       const list = rows.filter((r) => r.day === d).sort((a, b) => b.time.localeCompare(a.time) || b.id - a.id);
       const out = sum(list.filter((r) => r.type === "expense"));
@@ -113,17 +129,18 @@ function notice() {
     .map((c) => ({ c, diff: now[c] - (before[c] || 0) }))
     .sort((a, b) => b.diff - a.diff)[0];
   if (!top || top.diff < 100) return "";
-  return `<button type="button" class="note" data-cat="${top.c}"><span>${CATS[top.c].name}比上月同期多花 <b class="num">¥${whole(top.diff)}</b></span>${icon("right", 16)}</button>`;
+  return `<button type="button" class="note" data-cat="${top.c}">${icon("bulb", 20)}<span>${CATS[top.c].name}比上月同期多花 <b class="num">¥${whole(top.diff)}</b></span>${icon("right", 16)}</button>`;
 }
 
-function members() {
+const PEOPLE = [["小林", "林", "var(--who-1)"], ["小圆", "圆", "var(--who-2)"]];
+function family() {
   const rows = rowsOf(S.scope, S.page === "stats" ? S.kind : "expense");
-  const total = sum(rows);
-  if (!total) return "";
-  const people = [["小林", "var(--data)"], ["小圆", "#a3a3aa"]].map(([n, c]) => ({ n, c, v: sum(rows.filter((r) => r.who === n)) }));
-  return `
-    <div class="split" aria-hidden="true">${people.map((p) => (p.v ? `<i style="--c:${p.c};flex:${p.v}"></i>` : "")).join("")}</div>
-    <div class="split-key">${people.map((p) => `<div style="--c:${p.c}"><span>${p.n}</span><b class="num">¥${money(p.v)}</b></div>`).join("")}</div>`;
+  if (!rows.length) return "";
+  return `<section class="card"><div class="card-head"><h2>一起记的</h2><span>本月${words(S.scope)[S.page === "stats" ? S.kind : "expense"]}</span></div>
+    <div class="people">${PEOPLE.map(([name, face, c]) => {
+      const mine = rows.filter((r) => r.who === name);
+      return `<div class="person"><i class="face" style="--c:${c};font-style:normal" aria-hidden="true">${face}</i><div style="min-width:0"><span>${name}，${mine.length} 笔</span><b class="num">¥${money(sum(mine))}</b></div></div>`;
+    }).join("")}</div>${S.page === "home" ? notice() : ""}</section>`;
 }
 
 function homePage() {
@@ -133,17 +150,17 @@ function homePage() {
   const income = sum(rowsOf(S.scope, "income"));
   const all = rowsOf(S.scope);
   const head = `
-    <header class="top"><h1>暖窝一家</h1>${scopeSwitch()}</header>
-    ${S.mode === "offline" ? `<div class="offline" role="alert"><p>连不上服务器。现在显示的是 17:40 的数据，暂时不能保存新账。</p><button type="button" data-retry>重新连接</button></div>` : ""}`;
+    <header class="top"><div class="who"><img src="mark.svg" alt="luckynest" /><div style="min-width:0"><p>${hello()}，小林</p><h1>暖窝一家</h1></div></div>${scopeSwitch()}</header>
+    ${S.mode === "offline" ? `<div class="card offline" role="alert"><p>连不上服务器。现在显示的是 17:40 的数据，暂时不能保存新账。</p><button type="button" data-retry>重新连接</button></div>` : ""}`;
 
   if (!all.length) {
-    return `<div class="page">${head}
-      <section class="month"><div class="month-label">${MONTH}月${w.expense}</div><div class="month-amt"><small>¥</small>0.00</div></section>
-      <section class="blank"><h2>从今天的第一笔开始</h2><p>早餐、地铁、买菜都行。记下后，每天花了多少会显示在日历上。</p>
+    return `<div class="page">${head}<div class="stack">
+      <section class="card hero"><div class="month-label">${MONTH}月${w.expense}</div>${scene()}<div class="month-amt"><small>¥</small>0.00</div></section>
+      <section class="card welcome"><h2>从今天的第一笔开始</h2><p>早餐、地铁、买菜都行。记下后，每天花了多少会显示在日历上。</p>
         <button type="button" class="primary" data-add style="margin-top:16px;width:100%">记第一笔</button>
-        <div class="steps"><button type="button" data-soon="邀请家人">${icon("users")}<span>邀请家人一起记</span>${icon("right", 18)}</button>
-        <button type="button" data-soon="设置预算">${icon("target")}<span>定一个每月预算</span>${icon("right", 18)}</button></div>
-      </section></div>`;
+        <div class="steps"><button type="button" data-soon="邀请家人">${icon("users")}<span>邀请家人一起记</span>${icon("right", 16)}</button>
+        <button type="button" data-soon="设置预算">${icon("target")}<span>定一个每月预算</span>${icon("right", 16)}</button></div>
+      </section></div></div>`;
   }
 
   const left = BUDGET - spent;
@@ -160,37 +177,53 @@ function homePage() {
   const picked = S.pickedDay;
   const list = picked ? all.filter((r) => r.day === picked) : all.filter((r) => r.day > TODAY - 5);
   return `<div class="page">${head}
-    <div class="cols"><div>
-      <section class="month" aria-label="本月概况">
-        <div class="month-label">${MONTH}月${w.expense}</div>
+    <div class="cols"><div class="stack">
+      <section class="card hero ${money(spent).length > 8 ? "long" : ""}" aria-label="本月概况">
+        <div class="month-label">${MONTH}月${w.expense}</div>${scene()}
         <div class="month-amt"><small>¥</small>${money(spent)}</div>
         ${budget}
-        <dl class="facts">
-          <div><dt>${w.income}</dt><dd class="num">${money(income)}</dd></div>
-          <div><dt>${w.left}</dt><dd class="num ${income - spent < 0 ? "alert" : ""}">${money(income - spent)}</dd></div>
-        </dl>
       </section>
+      <dl class="facts">
+        <div class="card"><dt>${w.income}</dt><dd class="num">${money(income)}</dd></div>
+        <div class="card"><dt>${w.left}</dt><dd class="num ${income - spent < 0 ? "alert" : ""}">${money(income - spent)}</dd></div>
+      </dl>
       ${calendar(out)}
-      <div class="main-only-phone">${notice()}</div>
-      <section class="bills" aria-live="polite">
-        <div class="bills-head"><h2>${picked ? dayName(picked) : "最近"}</h2>
+      ${picked ? "" : `<div class="phone-only">${family()}</div>`}
+      <section class="card bills" aria-live="polite">
+        <div class="card-head"><h2>${picked ? dayName(picked) : "最近"}</h2>
           ${picked ? '<button type="button" class="link" data-clear-day>回到最近</button>' : '<button type="button" class="link" data-go="bills">全部账单</button>'}</div>
-        ${list.length ? billList(list) : `<div class="blank"><p style="margin:0">这一天没有记账。</p></div>`}
+        ${list.length ? billList(list) : '<p class="empty-line">这一天没有记账。</p>'}
       </section>
     </div>
-    <aside class="aside">
-      ${S.scope === "life" ? `<div class="block">${notice()}</div>` : ""}
-      <div class="block"><div class="block-head"><h2>谁记的</h2><span>本月${w.expense}</span></div>${members()}</div>
-      <div class="block"><div class="block-head"><h2>花得最多</h2></div>${ranks(byCat(out), null, spent, 4, false)}</div>
+    <aside class="aside">${family()}
+      <section class="card"><div class="card-head"><h2>花在哪</h2></div>${ring(byCat(out), spent, `${MONTH}月${w.expense}`)}${ranks(byCat(out), null, spent, 4, false)}</section>
     </aside></div></div>`;
 }
 
 /* ---------- 统计 ---------- */
+const TONES = 5;
+const tone = (i) => `var(--c${Math.min(i, TONES) + 1})`;
+function ring(cats, total, label) {
+  const list = Object.values(cats).filter((v) => v > 0).sort((a, b) => b - a);
+  const parts = list.slice(0, TONES);
+  const rest = sum(list.slice(TONES).map((amount) => ({ amount })));
+  if (rest) parts.push(rest);
+  const gap = parts.length > 1 ? 1.2 : 0;
+  let at = 0;
+  return `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><mask id="sweep-${S.page}"><circle class="sweep" cx="60" cy="60" r="52" pathLength="100" stroke="#fff" stroke-dasharray="100" style="stroke-width:13"/></mask>
+    <g mask="url(#sweep-${S.page})">${parts
+      .map((v, i) => {
+        const p = (v / total) * 100;
+        const seg = `<circle cx="60" cy="60" r="52" pathLength="100" style="stroke:${tone(i)}" stroke-dasharray="${Math.max(0.4, p - gap)} 100" stroke-dashoffset="${-at - gap / 2}"/>`;
+        at += p;
+        return seg;
+      })
+      .join("")}</g></svg><div><span>${label}</span><b>¥${whole(total)}</b></div></div>`;
+}
 function ranks(now, before, total, limit = 99, expandable = true) {
   const list = Object.entries(now).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, limit);
-  const max = list.length ? list[0][1] : 1;
   return `<ul class="ranks">${list
-    .map(([c, v]) => {
+    .map(([c, v], i) => {
       const cat = CATS[c];
       let diff = "";
       if (before) {
@@ -206,8 +239,8 @@ function ranks(now, before, total, limit = 99, expandable = true) {
             .map((r) => `<div><span>${esc(r.note || cat.name)}<small>${dayName(r.day)}</small></span><span class="num">${money(r.amount)}</span></div>`)
             .join("")}</div>`
         : "";
-      const body = `<span class="tx-icon">${icon(cat.icon, 20)}</span>
-        <span style="min-width:0">${cat.name}<span class="rank-bar"><i style="width:${(v / max) * 100}%"></i></span></span>
+      const body = `<span class="tx-icon">${icon(cat.icon, 22)}</span>
+        <span class="rank-name"><i style="--c:${tone(i)}"></i>${cat.name}${before ? `<small class="num">${Math.round((v / total) * 100)}%</small>` : ""}</span>
         <span class="rank-val"><b class="num">${money(v)}</b>${diff}</span>`;
       return `<li>${
         expandable ? `<button type="button" class="rank" data-open="${c}" aria-expanded="${open}">${body}</button>` : `<div class="rank">${body}</div>`
@@ -249,19 +282,20 @@ function statsPage() {
   const head = `
     <header class="top"><h1>统计</h1>${scopeSwitch()}</header>
     <div class="filters">
-      <div class="stepper"><button type="button" aria-label="${month ? "上个月" : "上一年"}" data-soon="切换到更早的时间">${icon("left", 20)}</button>
+      <div class="stepper"><button type="button" aria-label="${month ? "上个月" : "上一年"}" data-soon="切换到更早的时间">${icon("left", 16)}</button>
         <strong class="num">${month ? `${YEAR}年${MONTH}月` : `${YEAR}年`}</strong>
-        <button type="button" aria-label="${month ? "下个月" : "下一年"}" disabled>${icon("right", 20)}</button></div>
+        <button type="button" aria-label="${month ? "下个月" : "下一年"}" disabled>${icon("right", 16)}</button></div>
       <div class="switch" role="group" aria-label="时间范围">${[["month", "月"], ["year", "年"]]
         .map(([id, l]) => `<button type="button" data-range="${id}" aria-pressed="${S.range === id}">${l}</button>`)
         .join("")}</div>
     </div>
-    <div class="tabs" role="group" aria-label="收支类型">${["expense", "income"]
-      .map((k) => `<button type="button" data-kind="${k}" aria-pressed="${S.kind === k}">${w[k]}</button>`)
-      .join("")}</div>`;
+    `;
+  const tabs = `<div class="tabs" role="group" aria-label="收支类型">${["expense", "income"]
+    .map((k) => `<button type="button" data-kind="${k}" aria-pressed="${S.kind === k}">${w[k]}</button>`)
+    .join("")}</div>`;
 
   if (!total) {
-    return `<div class="page">${head}<div class="blank" style="margin-top:20px"><h2>还没有${label}可以统计</h2><p>记下几笔后，这里会告诉你钱花在哪、和上月比是多是少。</p>
+    return `<div class="page">${head}<div class="card welcome" style="padding:10px 20px 20px">${tabs}<h2>还没有${label}可以统计</h2><p>记下几笔后，这里会告诉你钱花在哪、和上月比是多是少。</p>
       <button type="button" class="primary" data-add style="margin-top:16px">记一笔</button></div></div>`;
   }
 
@@ -270,25 +304,22 @@ function statsPage() {
     const sumY = y.months.reduce((a, b) => a + b, 0);
     const hi = y.months.indexOf(Math.max(...y.months)) + 1;
     return `<div class="page">${head}
-      <div class="cols"><div>
-        <section class="answer"><h2>今年${verb} <span class="num">¥${whole(sumY)}</span>，${hi} 月最多</h2><p>平均每月 <span class="num">¥${whole(sumY / 12)}</span></p></section>
-        <div class="chart" id="chart" data-kind="year"></div>
-        <section class="block"><div class="block-head"><h2>按分类</h2><span>占全年</span></div>${ranks(y.cats, null, sumY, 99, false)}</section>
-      </div><aside class="aside"><div class="block"><div class="block-head"><h2>谁记的</h2><span>本月${label}</span></div>${members()}</div></aside></div></div>`;
+      <div class="cols"><div class="stack">
+        <section class="card answer">${tabs}<h2>今年${verb} ¥${whole(sumY)}，${hi} 月最多</h2><p>平均每月 ¥${whole(sumY / 12)}</p><div class="chart" id="chart" data-kind="year"></div></section>
+      </div>
+      <section class="card"><div class="card-head"><h2>按分类</h2><span>占全年</span></div>${ring(y.cats, sumY, `${YEAR}年${label}`)}${ranks(y.cats, null, sumY, 99, false)}</section></div></div>`;
   }
 
   const same = Math.abs(diff) < 1;
   return `<div class="page">${head}
-    <div class="cols"><div>
-      <section class="answer"><h2>${same ? `和上月同期一样` : `比上月同期${diff > 0 ? "多" : "少"}${{ expense: S.scope === "life" ? "花" : "支出", income: "收" }[S.kind]}了 <span class="num">¥${whole(Math.abs(diff))}</span>`}</h2>
-        <p>到 ${TODAY} 日${verb} <span class="num">¥${money(total)}</span>，上月同期 <span class="num">¥${money(before)}</span></p></section>
-      <div class="chart" id="chart" data-kind="month"></div>
-      <div class="legend" id="legend"></div>
-      <section class="block"><div class="block-head"><h2>按分类</h2><span>和上月同期比</span></div>
-        ${ranks(byCat(now), byCat(prev.filter((r) => r.day <= TODAY)), total)}</section>
-      <section class="block main-only-phone"><div class="block-head"><h2>谁记的</h2><span>本月${label}</span></div>${members()}</section>
+    <div class="cols"><div class="stack">
+      <section class="card answer">${tabs}<h2>${same ? `和上月同期一样` : `比上月同期${diff > 0 ? "多" : "少"}${{ expense: S.scope === "life" ? "花" : "支出", income: "收" }[S.kind]}了 ¥${whole(Math.abs(diff))}`}</h2>
+        <p>到 ${TODAY} 日${verb} ¥${money(total)}，上月同期 ¥${money(before)}</p>
+        <div class="chart" id="chart" data-kind="month"></div><div class="legend" id="legend"></div></section>
+      <div class="stack">${family()}</div>
     </div>
-    <aside class="aside"><div class="block"><div class="block-head"><h2>谁记的</h2><span>本月${label}</span></div>${members()}</div></aside></div></div>`;
+    <section class="card"><div class="card-head"><h2>按分类</h2><span>和上月同期比</span></div>${ring(byCat(now), total, `${MONTH}月${label}`)}
+      ${ranks(byCat(now), byCat(prev.filter((r) => r.day <= TODAY)), total)}</section></div></div>`;
 }
 
 const cumulative = (arr) => {
@@ -304,18 +335,21 @@ function drawChart(hover = null) {
   const bottom = H - 24;
   if (el.dataset.kind === "year") {
     const { months } = yearData();
-    const max = Math.max(...months);
-    const step = W / 12;
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="全年每月合计柱状图">${months
-      .map((v, i) => {
-        const h = Math.max(3, (v / max) * (bottom - 24));
-        const now = i + 1 === MONTH;
-        const top = v === max || now;
-        return `<rect x="${i * step + step * 0.2}" y="${bottom - h}" width="${step * 0.6}" height="${h}" rx="5" style="fill:${now ? "var(--data)" : "#c7c7cd"}"/>
-          ${top ? `<text x="${i * step + step / 2}" y="${bottom - h - 8}" text-anchor="middle">${whole(v)}</text>` : ""}
-          <text x="${i * step + step / 2}" y="${H - 4}" text-anchor="middle">${i + 1}</text>`;
-      })
-      .join("")}</svg>`;
+    const hi = Math.max(...months);
+    const lo = Math.min(...months);
+    const px = (i) => 14 + (i / 11) * (W - 28);
+    const py = (v) => 26 + (1 - (v - lo * 0.8) / (hi - lo * 0.8 || 1)) * (bottom - 40);
+    const line = months.map((v, i) => `${i ? "L" : "M"}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join("");
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="全年每月合计折线图">
+      <path d="${line}L${px(11)} ${bottom}L${px(0)} ${bottom}Z" style="fill:var(--c4)" opacity="0.3"/>
+      <path d="${line}" fill="none" style="stroke:var(--c2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${months
+        .map((v, i) => {
+          const mark = v === hi || i + 1 === MONTH;
+          return `${mark ? `<circle cx="${px(i)}" cy="${py(v)}" r="5" style="fill:var(--c2);stroke:var(--card)" stroke-width="2"/><text x="${px(i)}" y="${v === hi ? py(v) - 12 : py(v) + 22}" text-anchor="${i === 11 ? "end" : i ? "middle" : "start"}" ${i === 11 ? 'dx="8"' : ""}>${whole(v)}</text>` : ""}
+          <text x="${px(i)}" y="${H - 4}" text-anchor="middle">${i + 1}</text>`;
+        })
+        .join("")}</svg>`;
     return;
   }
   const now = cumulative(byDay(rowsOf(S.scope, S.kind), DAYS)).slice(0, TODAY);
@@ -329,18 +363,19 @@ function drawChart(hover = null) {
   const label = words(S.scope)[S.kind];
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="本月与上月累计${label}对比，到${TODAY}日本月${whole(now[TODAY - 1])}元，上月${whole(prev[TODAY - 1])}元">
     <line x1="0" x2="${W}" y1="${bottom}" y2="${bottom}" style="stroke:var(--line)"/>
-    ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" stroke="#8e8e93" stroke-width="1"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
-    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--data)" opacity="0.07"/>
-    <path d="${path(prev)}" fill="none" stroke="#a3a3aa" stroke-width="2" stroke-linejoin="round"/>
-    <path d="${path(now)}" fill="none" style="stroke:var(--data)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" style="stroke:var(--c5)" stroke-width="1.5"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
+    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--c4)" opacity="0.3"/>
+    <path d="${path(prev)}" fill="none" style="stroke:var(--prev)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${path(now)}" fill="none" style="stroke:var(--c2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <line x1="${x(at)}" x2="${x(at)}" y1="12" y2="${bottom}" style="stroke:var(--ink)" stroke-width="1" opacity="${hover ? 0.5 : 0}"/>
-    ${at <= PREV_DAYS ? `<circle cx="${x(at)}" cy="${y(prev[at - 1])}" r="${hover ? 4 : 0}" fill="#a3a3aa"/>` : ""}
-    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--data);stroke:var(--ground)" stroke-width="2"/>
+    ${at <= PREV_DAYS ? `<circle cx="${x(at)}" cy="${y(prev[at - 1])}" r="${hover ? 4 : 0}" style="fill:var(--prev)"/>` : ""}
+    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--c2);stroke:var(--card)" stroke-width="2"/>
     ${[1, 8, 15, 22, 31].map((d) => `<text x="${x(d)}" y="${H - 4}" text-anchor="${d === 1 ? "start" : d === 31 ? "end" : "middle"}">${d}</text>`).join("")}</svg>`;
   $("#legend").innerHTML = `<span><i></i>${hover ? `${at} 日，` : ""}本月 <b class="num">${whole(now[at - 1])}</b></span><span><i class="prev"></i>上月 <b class="num">${whole(prev[at - 1])}</b></span>`;
 }
 
 /* ---------- 记一笔 ---------- */
+let closeTimer;
 function openAdd() {
   if (!S.draft) {
     S.draft = { type: "expense", amount: "", cat: PICKS[S.scope].expense[0], note: "", day: TODAY, ...S.last[S.scope], pick: "" };
@@ -348,6 +383,8 @@ function openAdd() {
   S.draft.pick = "";
   $("#toast").classList.remove("show");
   $("#app").inert = true;
+  clearTimeout(closeTimer);
+  $("#layer").classList.remove("closing");
   $("#layer").hidden = false;
   $("#layer").innerHTML = '<section class="add" role="dialog" aria-modal="true" aria-label="记一笔" tabindex="-1"></section>';
   renderAdd();
@@ -357,8 +394,14 @@ function closeAdd() {
   const d = S.draft;
   const kept = d && Number(d.amount) > 0;
   if (!kept) S.draft = null;
-  $("#layer").hidden = true;
-  $("#layer").innerHTML = "";
+  const layer = $("#layer");
+  $(".add").style.transform = "";
+  layer.classList.add("closing");
+  closeTimer = setTimeout(() => {
+    layer.hidden = true;
+    layer.innerHTML = "";
+    layer.classList.remove("closing");
+  }, 290);
   $("#app").inert = false;
   $(".nav-add").focus({ preventScroll: true });
   if (kept) toast(`¥${d.amount} 还没保存，下次打开会接着记`);
@@ -374,7 +417,7 @@ function renderAdd() {
   const ledger = LEDGERS.find((l) => l.id === d.ledger);
   const account = ACCOUNTS.find((a) => a.id === d.account);
   const chip = (id, ic, text) =>
-    `<button type="button" class="chip" data-pick="${id}" aria-expanded="${d.pick === id}">${icon(ic, 18)}${esc(text)}</button>`;
+    `<button type="button" class="chip" data-pick="${id}" aria-expanded="${d.pick === id}">${icon(ic, 20)}${esc(text)}</button>`;
   const opts = {
     day: () => [TODAY, TODAY - 1, TODAY - 2].map((n) => `<button type="button" class="chip ${d.day === n ? "on" : ""}" data-set="day" data-val="${n}">${n === TODAY - 2 ? "前天" : dayName(n)}</button>`).join("") + '<button type="button" class="chip" data-soon="选择其他日期">其他日期</button>',
     ledger: () => LEDGERS.map((l) => `<button type="button" class="chip ${d.ledger === l.id ? "on" : ""}" data-set="ledger" data-val="${l.id}">${l.name}</button>`).join(""),
@@ -383,13 +426,14 @@ function renderAdd() {
   };
   const scrollTop = $(".chips")?.scrollLeft || 0;
   $(".add").innerHTML = `
+    <div class="add-grab" aria-hidden="true"></div>
     <div class="add-head"><button type="button" data-close>关闭</button>
       <div class="switch" role="group" aria-label="类型">${["expense", "income"].map((k) => `<button type="button" data-type="${k}" aria-pressed="${d.type === k}">${w[k]}</button>`).join("")}</div>
-      <button type="button" class="ledger" data-pick="ledger" aria-expanded="${d.pick === "ledger"}" aria-label="账本：${ledger.name}">${ledger.name}${icon("down", 14)}</button></div>
+      <button type="button" class="ledger" data-pick="ledger" aria-expanded="${d.pick === "ledger"}" aria-label="账本：${ledger.name}">${ledger.name}${icon("down", 16)}</button></div>
     <div class="add-amt" aria-live="polite"><small>¥</small>${d.amount ? esc(d.amount) : '<span class="ghost">0</span>'}<i aria-hidden="true"></i></div>
     <div class="add-body">
       <div class="cats" role="group" aria-label="分类">${cats
-        .map((c) => `<button type="button" class="cat" data-pickcat="${c}" aria-pressed="${d.cat === c}"><span class="tx-icon">${icon(CATS[c].icon, 20)}</span>${CATS[c].name}</button>`)
+        .map((c) => `<button type="button" class="cat" data-pickcat="${c}" aria-pressed="${d.cat === c}"><span class="tx-icon">${icon(CATS[c].icon, 24)}</span>${CATS[c].name}</button>`)
         .join("")}</div>
       <div class="chips">${chip("day", "calendar", d.day === TODAY - 2 ? "前天" : dayName(d.day))}${chip("note", "pen", d.note || "备注")}${chip("account", "wallet", account.name)}</div>
       ${d.pick ? `<div class="options">${opts[d.pick]()}</div>` : ""}
@@ -469,6 +513,16 @@ function toast(text, action, fn) {
   toastTimer = setTimeout(() => el.classList.remove("show"), action ? 6000 : 2800);
 }
 
+/* ---------- 主题 ---------- */
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+function paintTheme() {
+  const dark = S.theme === "dark" || (S.theme === "auto" && systemDark.matches);
+  $("#device").dataset.theme = dark ? "dark" : "light";
+  $('meta[name="theme-color"]').content = dark ? "#0f1614" : "#f8f5ee";
+  document.querySelectorAll(".review [data-theme-set]").forEach((n) => n.setAttribute("aria-pressed", (n.dataset.themeSet === "dark") === dark));
+}
+systemDark.addEventListener("change", paintTheme);
+
 /* ---------- 渲染与事件 ---------- */
 function render() {
   const main = $("#main");
@@ -476,19 +530,55 @@ function render() {
   renderNav();
   if (S.page === "home") main.innerHTML = homePage();
   else if (S.page === "stats") main.innerHTML = statsPage();
-  else main.innerHTML = `<div class="page later"><h1>${S.page === "bills" ? "账单" : "我的"}</h1><p>这一页还没画。首页、记账、统计定稿后，会按同一套规范来做。</p></div>`;
+  else if (S.page === "me")
+    main.innerHTML = `<div class="page"><header class="top"><div class="who"><img src="mark.svg" alt="" /><div><h1>我的</h1></div></div></header>
+      <div class="card setting"><span>外观</span><div class="switch" role="group" aria-label="外观">${[["auto", "跟随系统"], ["light", "浅色"], ["dark", "深色"]]
+        .map(([id, l]) => `<button type="button" data-theme-set="${id}" aria-pressed="${S.theme === id}">${l}</button>`)
+        .join("")}</div></div><p class="later">这一页的其他内容还没画。</p></div>`;
+  else main.innerHTML = '<div class="page"><header class="top"><h1>账单</h1></header><p class="later">这一页还没画，定稿后按同一套规范来做。</p></div>';
   main.scrollTop = top;
   drawChart();
+}
+function enter() {
+  const main = $("#main");
+  main.classList.add("enter");
+  clearTimeout(enter.timer);
+  enter.timer = setTimeout(() => main.classList.remove("enter"), 800);
 }
 function go(page) {
   S.page = page;
   S.freshId = null;
   S.pickedDay = null;
+  enter();
   render();
   $("#main").scrollTop = 0;
 }
 
+/* 按住弹层顶部往下拖可以关闭 */
+let drag = null;
+document.addEventListener("pointerdown", (e) => {
+  if (e.target.closest(".add-grab, .add-head") && !e.target.closest("button") && $("#device").clientWidth < 860) drag = { y: e.clientY, dy: 0 };
+});
+["pointerup", "pointercancel"].forEach((n) =>
+  window.addEventListener(n, () => {
+    if (!drag) return;
+    const add = $(".add");
+    const far = drag.dy > 90;
+    drag = null;
+    if (!add) return;
+    add.style.transition = "";
+    if (far) return closeAdd();
+    add.style.transition = "transform 320ms var(--spring)";
+    add.style.transform = "";
+  })
+);
 window.addEventListener("pointermove", (e) => {
+  if (drag) {
+    drag.dy = Math.max(0, e.clientY - drag.y);
+    $(".add").style.transition = "none";
+    $(".add").style.transform = `translateY(${drag.dy}px)`;
+    return;
+  }
   const c = e.target.closest?.("#chart[data-kind=month]");
   if (c) {
     const b = c.getBoundingClientRect();
@@ -509,6 +599,7 @@ document.addEventListener("click", (e) => {
 function act(b) {
   const x = b.dataset;
   if (b.closest(".review")) {
+    if (x.themeSet) { S.theme = x.themeSet; paintTheme(); return render(); }
     if (x.device) $("#device").dataset.device = x.device;
     if (x.state) {
       S.mode = x.state;
@@ -518,20 +609,21 @@ function act(b) {
       S.page = "home";
     }
     b.parentElement.querySelectorAll("button").forEach((n) => n.setAttribute("aria-pressed", n === b));
-    if (!$("#layer").hidden) closeAdd();
+    if (!$("#layer").hidden && S.draft) closeAdd();
     return render();
   }
   if (x.soon) return toast(`设计稿里还没做：${x.soon}`);
   if (x.go) return go(x.go);
   if ("add" in x) return openAdd();
   if (x.scope) { S.scope = x.scope; S.pickedDay = S.freshId = S.openCat = null; return render(); }
-  if ("cal" in x) { S.calOpen = !S.calOpen; return render(); }
+  if (x.themeSet) { S.theme = x.themeSet; paintTheme(); return render(); }
+  if ("cal" in x) { S.calOpen = S.calMoved = !S.calOpen; render(); S.calMoved = false; return; }
   if (x.day) { S.pickedDay = S.pickedDay === Number(x.day) ? null : Number(x.day); S.freshId = null; return render(); }
   if ("clearDay" in x) { S.pickedDay = null; return render(); }
   if (x.cat) { S.kind = "expense"; S.range = "month"; S.openCat = x.cat; go("stats"); return $(`[data-open="${x.cat}"]`).scrollIntoView({ block: "center" }); }
   if ("retry" in x) { S.mode = "normal"; document.querySelectorAll("[data-state]").forEach((n) => n.setAttribute("aria-pressed", n.dataset.state === "normal")); render(); return toast("已连上，数据是最新的"); }
   if (x.kind) { S.kind = x.kind; S.openCat = null; return render(); }
-  if (x.range) { S.range = x.range; S.openCat = null; return render(); }
+  if (x.range) { S.range = x.range; S.openCat = null; enter(); return render(); }
   if (x.open) { S.openCat = S.openCat === x.open ? null : x.open; render(); return $(`[data-open="${x.open}"]`).focus({ preventScroll: true }); }
   if ("close" in x) return closeAdd();
   if (x.type) { S.draft.type = x.type; return renderAdd(); }
@@ -550,7 +642,7 @@ function act(b) {
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const typing = e.target.tagName === "INPUT";
-  if ($("#layer").hidden) {
+  if ($("#layer").hidden || $("#layer").classList.contains("closing")) {
     if (e.key.toLowerCase() === "n" && !typing) { e.preventDefault(); openAdd(); }
     return;
   }
@@ -561,5 +653,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Backspace") { e.preventDefault(); tapKey("back"); $(".add").focus(); }
 });
 
+paintTheme();
+enter();
 new ResizeObserver(() => drawChart()).observe($("#device"));
 render();

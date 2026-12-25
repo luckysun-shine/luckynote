@@ -4,7 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>luckynest 新版设计稿：首页、记账、统计</title>
+<meta name="theme-color" content="#f8f5ee" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="luckynest" />
 <link rel="icon" href="mark.svg" />
+<link rel="apple-touch-icon" href="icon-180.png" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -19,11 +23,15 @@
     <button type="button" data-state="empty" aria-pressed="false">新家庭</button>
     <button type="button" data-state="offline" aria-pressed="false">连不上服务器</button>
   </div>
+  <div class="review-group" role="group" aria-label="主题">
+    <button type="button" data-theme-set="light" aria-pressed="true">浅色</button>
+    <button type="button" data-theme-set="dark" aria-pressed="false">深色</button>
+  </div>
   <span class="review-note">金额与人名均为示例</span>
 </header>
 
 <div class="stage">
-  <div class="device" id="device" data-device="phone">
+  <div class="device" id="device" data-device="phone" data-theme="light">
     <div class="app" id="app">
       <nav class="nav" id="nav" aria-label="主导航"></nav>
       <main class="main" id="main" tabindex="-1"></main>
