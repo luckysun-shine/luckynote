@@ -120,7 +120,7 @@ function members() {
   const rows = rowsOf(S.scope, S.page === "stats" ? S.kind : "expense");
   const total = sum(rows);
   if (!total) return "";
-  const people = [["小林", "var(--tint)"], ["小圆", "#a3a3aa"]].map(([n, c]) => ({ n, c, v: sum(rows.filter((r) => r.who === n)) }));
+  const people = [["小林", "var(--data)"], ["小圆", "#a3a3aa"]].map(([n, c]) => ({ n, c, v: sum(rows.filter((r) => r.who === n)) }));
   return `
     <div class="split" aria-hidden="true">${people.map((p) => (p.v ? `<i style="--c:${p.c};flex:${p.v}"></i>` : "")).join("")}</div>
     <div class="split-key">${people.map((p) => `<div style="--c:${p.c}"><span>${p.n}</span><b class="num">¥${money(p.v)}</b></div>`).join("")}</div>`;
@@ -311,7 +311,7 @@ function drawChart(hover = null) {
         const h = Math.max(3, (v / max) * (bottom - 24));
         const now = i + 1 === MONTH;
         const top = v === max || now;
-        return `<rect x="${i * step + step * 0.2}" y="${bottom - h}" width="${step * 0.6}" height="${h}" rx="5" style="fill:${now ? "var(--tint)" : "#c7c7cd"}"/>
+        return `<rect x="${i * step + step * 0.2}" y="${bottom - h}" width="${step * 0.6}" height="${h}" rx="5" style="fill:${now ? "var(--data)" : "#c7c7cd"}"/>
           ${top ? `<text x="${i * step + step / 2}" y="${bottom - h - 8}" text-anchor="middle">${whole(v)}</text>` : ""}
           <text x="${i * step + step / 2}" y="${H - 4}" text-anchor="middle">${i + 1}</text>`;
       })
@@ -330,12 +330,12 @@ function drawChart(hover = null) {
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="本月与上月累计${label}对比，到${TODAY}日本月${whole(now[TODAY - 1])}元，上月${whole(prev[TODAY - 1])}元">
     <line x1="0" x2="${W}" y1="${bottom}" y2="${bottom}" style="stroke:var(--line)"/>
     ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" stroke="#8e8e93" stroke-width="1"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
-    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--tint)" opacity="0.07"/>
+    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--data)" opacity="0.07"/>
     <path d="${path(prev)}" fill="none" stroke="#a3a3aa" stroke-width="2" stroke-linejoin="round"/>
-    <path d="${path(now)}" fill="none" style="stroke:var(--tint)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${path(now)}" fill="none" style="stroke:var(--data)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <line x1="${x(at)}" x2="${x(at)}" y1="12" y2="${bottom}" style="stroke:var(--ink)" stroke-width="1" opacity="${hover ? 0.5 : 0}"/>
     ${at <= PREV_DAYS ? `<circle cx="${x(at)}" cy="${y(prev[at - 1])}" r="${hover ? 4 : 0}" fill="#a3a3aa"/>` : ""}
-    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--tint);stroke:var(--ground)" stroke-width="2"/>
+    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--data);stroke:var(--ground)" stroke-width="2"/>
     ${[1, 8, 15, 22, 31].map((d) => `<text x="${x(d)}" y="${H - 4}" text-anchor="${d === 1 ? "start" : d === 31 ? "end" : "middle"}">${d}</text>`).join("")}</svg>`;
   $("#legend").innerHTML = `<span><i></i>${hover ? `${at} 日，` : ""}本月 <b class="num">${whole(now[at - 1])}</b></span><span><i class="prev"></i>上月 <b class="num">${whole(prev[at - 1])}</b></span>`;
 }

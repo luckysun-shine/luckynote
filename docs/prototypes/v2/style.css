@@ -6,9 +6,10 @@
   --ink-2: #66666b;
   --off: #b4b4ba;
   --line: #e2e2e7;
-  --tint: #0066d6;
-  --tint-press: #0052ad;
-  --red: #c9252b;
+  --tint: #bf4a04;
+  --tint-press: #9c3b00;
+  --data: #e86c0a;
+  --red: #b3122d;
 
   --t-12: 0.75rem;
   --t-13: 0.8125rem;
@@ -84,7 +85,7 @@ svg { display: block; }
 
 .budget { margin-top: 16px; }
 .budget-bar { height: 6px; border-radius: 3px; background: var(--fill-2); overflow: hidden; }
-.budget-bar i { display: block; height: 100%; border-radius: 3px; background: var(--tint); transition: width 420ms var(--ease); }
+.budget-bar i { display: block; height: 100%; border-radius: 3px; background: var(--data); transition: width 420ms var(--ease); }
 .budget-bar.over i { background: var(--red); }
 .budget-line { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: var(--t-15); }
 .budget-line span:last-child { color: var(--ink-2); }
@@ -116,7 +117,7 @@ svg { display: block; }
 .note svg, .steps svg:last-child { color: #8a8a90; flex: none; }
 .offline { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 6px 10px 16px; border-radius: var(--r-m); background: var(--fill); font-size: var(--t-15); }
 .offline p { flex: 1; }
-.offline button { min-height: 44px; padding: 0 10px; color: var(--tint); font-weight: 600; white-space: nowrap; }
+.offline button { min-height: 44px; padding: 0 10px; color: var(--tint-press); font-weight: 600; white-space: nowrap; }
 
 /* 账单列表 */
 .bills { margin-top: 20px; }
@@ -157,7 +158,7 @@ svg { display: block; }
 .chart svg { width: 100%; height: 100%; overflow: visible; }
 .chart text { font-size: 12px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: var(--t-13); color: var(--ink-2); min-height: 18px; }
-.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); margin-right: 6px; }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--data); margin-right: 6px; }
 .legend i.prev { background: #a3a3aa; }
 .legend b { color: var(--ink); font-weight: 600; }
 
@@ -167,7 +168,7 @@ svg { display: block; }
 .ranks li { position: relative; }
 .rank { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%; min-height: 66px; text-align: left; }
 .rank-bar { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--fill-2); overflow: hidden; }
-.rank-bar i { display: block; height: 100%; border-radius: 2px; background: var(--tint); }
+.rank-bar i { display: block; height: 100%; border-radius: 2px; background: var(--data); }
 .rank-val { text-align: right; min-width: 84px; }
 .rank-val b { display: block; font-weight: 500; }
 .rank-val small { font-size: var(--t-13); color: var(--ink-2); }
@@ -218,8 +219,8 @@ svg { display: block; }
 .toast { position: absolute; z-index: 20; left: 16px; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 4px 6px 4px 16px; border-radius: 14px; background: #2c2c2e; color: #fff; font-size: var(--t-15); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 160ms, transform 240ms var(--ease), visibility 160ms; }
 .layer:not([hidden]) ~ .toast { top: 16px; bottom: auto; }
 .toast.show { opacity: 1; visibility: visible; transform: none; }
-.toast button { min-height: 44px; padding: 0 12px; font-weight: 600; color: #6cb4ff; }
-.toast :focus-visible { outline-color: #6cb4ff; }
+.toast button { min-height: 44px; padding: 0 12px; font-weight: 600; color: #ffb27a; }
+.toast :focus-visible { outline-color: #ffb27a; }
 .later { padding: 64px 20px; }
 .later h1 { font-size: var(--t-22); font-weight: 700; }
 .later p { margin-top: 8px; color: var(--ink-2); }
