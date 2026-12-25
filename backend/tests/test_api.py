@@ -337,6 +337,22 @@ def test_dashboard_compares_same_days_of_previous_month():
             client.delete(f"/api/v1/transactions/{tx_id}", headers=headers)
 
 
+def test_ai_ingest_with_several_personal_ledgers():
+    with TestClient(app) as client:
+        res = client.post("/api/v1/auth/login", json={"username": "lin", "password": "luckynote"})
+        if res.status_code != 200:
+            res = client.post("/api/v1/auth/login", json={"username": "lin", "password": "luckynote2"})
+        headers = {"Authorization": f"Bearer {res.json()['token']}"}
+        first = next(x for x in client.get("/api/v1/ledgers", headers=headers).json() if x["type"] == "personal")
+        extra = client.post("/api/v1/ledgers", headers=headers, json={"name": "第二本", "type": "personal"}).json()
+        ingest = client.post("/api/v1/ai/ingest", headers=headers, json={"text": "午餐花了 35，记我账上"})
+        assert ingest.status_code == 200
+        tx = ingest.json()["transactions"][0]
+        assert tx["ledger_id"] == first["id"]
+        client.delete(f"/api/v1/transactions/{tx['id']}", headers=headers)
+        client.delete(f"/api/v1/ledgers/{extra['id']}", headers=headers)
+
+
 def test_insights_month_and_year():
     with TestClient(app) as client:
         res = client.post("/api/v1/auth/login", json={"username": "lin", "password": "luckynote"})

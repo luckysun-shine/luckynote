@@ -1904,26 +1904,17 @@ def _resolve_member(db: Session, household_id: int, wechat_alias: str | None, us
 
 
 def _pick_ledger(db: Session, actor: User, hint: str | None) -> Ledger:
-    hid = actor.household_id
+    """同类账本有好几本时记到最早建的那本。"""
     hint = hint or "personal"
-    if hint == "family":
-        return db.query(Ledger).filter(Ledger.household_id == hid, Ledger.type == "family").one()
-    if hint == "business":
-        row = (
-            db.query(Ledger)
-            .filter(Ledger.household_id == hid, Ledger.type == "business")
-            .first()
-        )
-        if not row:
-            raise HTTPException(400, "尚未创建经营账本")
-        return row
-    row = (
-        db.query(Ledger)
-        .filter(Ledger.household_id == hid, Ledger.type == "personal", Ledger.owner_user_id == actor.id)
-        .one_or_none()
-    )
+    q = db.query(Ledger).filter(Ledger.household_id == actor.household_id, Ledger.type == hint)
+    if hint == "personal":
+        q = q.filter(Ledger.owner_user_id == actor.id)
+    row = q.order_by(Ledger.id).first()
     if not row:
-        raise HTTPException(400, "该成员没有个人账本")
+        raise HTTPException(
+            400,
+            {"family": "尚未创建家庭账本", "business": "尚未创建经营账本"}.get(hint, "该成员没有个人账本"),
+        )
     return row
 
 
