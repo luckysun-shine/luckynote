@@ -6,10 +6,17 @@
 <title>luckynest 新版设计稿：首页、记账、统计</title>
 <link rel="icon" href="mark.png" />
 <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="skins.css" />
 </head>
 <body>
 <header class="review" aria-label="设计稿工具栏">
   <strong>新版设计稿</strong>
+  <div class="review-group review-skins" role="group" aria-label="风格">
+    <button type="button" data-skin="paper" aria-pressed="true">纸账本</button>
+    <button type="button" data-skin="fresh" aria-pressed="false">清新</button>
+    <button type="button" data-skin="night" aria-pressed="false">夜灯</button>
+    <button type="button" data-skin="violet" aria-pressed="false">原紫色</button>
+  </div>
   <div class="review-group" role="group" aria-label="设备">
     <button type="button" data-device="phone" aria-pressed="true">手机</button>
     <button type="button" data-device="desktop" aria-pressed="false">电脑</button>
@@ -23,7 +30,7 @@
 </header>
 
 <div class="stage">
-  <div class="device" id="device" data-device="phone">
+  <div class="device" id="device" data-device="phone" data-skin="paper">
     <div class="app" id="app">
       <nav class="nav" id="nav" aria-label="主导航"></nav>
       <main class="main" id="main" tabindex="-1"></main>

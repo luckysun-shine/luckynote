@@ -155,7 +155,7 @@ function members() {
   const rows = rowsOf(S.scope, S.page === "stats" ? S.kind : "expense");
   const total = sum(rows);
   if (!total) return "";
-  const people = [["小林", "#5a45b0"], ["小圆", "#c2789f"]].map(([n, c]) => ({ n, c, v: sum(rows.filter((r) => r.who === n)) }));
+  const people = [["小林", "var(--who-1)"], ["小圆", "var(--who-2)"]].map(([n, c]) => ({ n, c, v: sum(rows.filter((r) => r.who === n)) }));
   return `
     <div class="split" aria-hidden="true">${people.map((p) => (p.v ? `<i style="--c:${p.c};flex:${p.v}"></i>` : "")).join("")}</div>
     <div class="split-key">${people.map((p) => `<div style="--c:${p.c}"><span>${p.n}</span><b class="num">¥${money(p.v)}</b></div>`).join("")}</div>`;
@@ -169,7 +169,7 @@ function homePage() {
   const all = rowsOf(S.scope);
   const head = `
     <header class="top"><div class="house"><img src="mark.png" alt="" /><h1>暖窝一家</h1></div>${scopeSwitch()}</header>
-    ${S.mode === "offline" ? `<div class="offline" role="alert"><p>连不上家里的服务器。现在显示的是 17:40 的数据，新记的账会先存在手机里。</p><button type="button" data-retry>重新连接</button></div>` : ""}`;
+    ${S.mode === "offline" ? `<div class="offline" role="alert"><p>连不上服务器。现在显示的是 17:40 的数据，暂时不能保存新账。</p><button type="button" data-retry>重新连接</button></div>` : ""}`;
 
   if (!all.length) {
     return `<div class="page">${head}
@@ -348,7 +348,7 @@ function drawChart(hover = null) {
         const h = Math.max(3, (v / max) * (bottom - 24));
         const now = i + 1 === MONTH;
         const top = v === max || now;
-        return `<rect x="${i * step + step * 0.2}" y="${bottom - h}" width="${step * 0.6}" height="${h}" rx="4" fill="${now ? "#f3b73e" : "#8b7bdc"}"/>
+        return `<rect x="${i * step + step * 0.2}" y="${bottom - h}" width="${step * 0.6}" height="${h}" rx="4" style="fill:var(${now ? "--now" : "--bar"})"/>
           ${top ? `<text x="${i * step + step / 2}" y="${bottom - h - 8}" text-anchor="${i === 11 ? "end" : "middle"}" ${i === 11 ? `dx="${step * 0.3}"` : ""}>${whole(v)}</text>` : ""}
           <text x="${i * step + step / 2}" y="${H - 4}" text-anchor="middle">${i + 1}</text>`;
       })
@@ -365,14 +365,14 @@ function drawChart(hover = null) {
   const at = hover || TODAY;
   const label = words(S.scope)[S.kind];
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="本月与上月累计${label}对比，到${TODAY}日本月${whole(now[TODAY - 1])}元，上月${whole(prev[TODAY - 1])}元">
-    <line x1="0" x2="${W}" y1="${bottom}" y2="${bottom}" stroke="#e4e1f0"/>
-    ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" stroke="#f3b73e" stroke-width="1.5"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
-    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" fill="#5a45b0" opacity="0.08"/>
-    <path d="${path(prev)}" fill="none" stroke="#8f8aa8" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"/>
-    <path d="${path(now)}" fill="none" stroke="#5a45b0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <line x1="${x(at)}" x2="${x(at)}" y1="12" y2="${bottom}" stroke="#29263e" stroke-width="1" opacity="${hover ? 0.5 : 0}"/>
-    ${at <= PREV_DAYS ? `<circle cx="${x(at)}" cy="${y(prev[at - 1])}" r="${hover ? 4 : 0}" fill="#8f8aa8"/>` : ""}
-    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" fill="#5a45b0" stroke="#fff" stroke-width="2"/>
+    <line x1="0" x2="${W}" y1="${bottom}" y2="${bottom}" style="stroke:var(--line)"/>
+    ${capped ? `<line x1="0" x2="${W}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" style="stroke:var(--cap)" stroke-width="1.5"/><text x="0" y="${y(BUDGET) + 16}">预算 ${whole(BUDGET)}</text>` : ""}
+    <path d="${path(now)}L${x(TODAY)} ${bottom}L${x(1)} ${bottom}Z" style="fill:var(--brand)" opacity="0.08"/>
+    <path d="${path(prev)}" fill="none" style="stroke:var(--prev)" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"/>
+    <path d="${path(now)}" fill="none" style="stroke:var(--brand)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="${x(at)}" x2="${x(at)}" y1="12" y2="${bottom}" style="stroke:var(--ink)" stroke-width="1" opacity="${hover ? 0.5 : 0}"/>
+    ${at <= PREV_DAYS ? `<circle cx="${x(at)}" cy="${y(prev[at - 1])}" r="${hover ? 4 : 0}" style="fill:var(--prev)"/>` : ""}
+    <circle cx="${x(at)}" cy="${y(now[at - 1])}" r="5" style="fill:var(--brand);stroke:var(--ground)" stroke-width="2"/>
     ${[1, 8, 15, 22, 31].map((d) => `<text x="${x(d)}" y="${H - 4}" text-anchor="${d === 1 ? "start" : d === 31 ? "end" : "middle"}">${d}</text>`).join("")}</svg>`;
   $("#legend").innerHTML = `<span><i></i>${hover ? `${at} 日，` : ""}本月 <b class="num">${whole(now[at - 1])}</b></span><span><i class="prev"></i>上月 <b class="num">${whole(prev[at - 1])}</b></span>${capped ? '<span><i class="cap"></i>预算</span>' : ""}`;
 }
@@ -467,6 +467,7 @@ function save(again) {
   const d = S.draft;
   const amount = Number(d.amount);
   if (!(amount > 0)) return toast("先输入金额，再保存");
+  if (S.mode === "offline") return toast("连不上服务器，还没保存。金额已留着，连上后再存");
   const scope = draftScope();
   const r = { id: nextId++, day: d.day, time: "18:02", cat: d.cat, amount, note: d.note.trim(), who: "小林", ledger: d.ledger, account: d.account, type: d.type, scope };
   S.rows.push(r);
@@ -579,6 +580,10 @@ document.addEventListener("click", (e) => {
 function act(b) {
   const x = b.dataset;
   if (b.closest(".review")) {
+    if (x.skin) {
+      $("#device").dataset.skin = x.skin;
+      history.replaceState(null, "", `#${x.skin}`);
+    }
     if (x.device) $("#device").dataset.device = x.device;
     if (x.state) {
       S.mode = x.state;
@@ -587,6 +592,7 @@ function act(b) {
       S.page = "home";
     }
     b.parentElement.querySelectorAll("button").forEach((n) => n.setAttribute("aria-pressed", n === b));
+    if (x.skin) return drawChart();
     if (!$("#layer").hidden) closeAdd();
     return render();
   }
@@ -627,6 +633,9 @@ document.addEventListener("keydown", (e) => {
   if (/^[0-9.]$/.test(e.key)) { e.preventDefault(); tapKey(e.key); $(".add").focus(); }
   if (e.key === "Backspace") { e.preventDefault(); tapKey("back"); $(".add").focus(); }
 });
+
+const fromLink = $(`.review [data-skin="${CSS.escape(location.hash.slice(1))}"]`);
+if (fromLink) act(fromLink);
 
 new ResizeObserver(() => drawChart()).observe($("#device"));
 render();

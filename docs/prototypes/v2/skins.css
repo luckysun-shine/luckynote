@@ -1,0 +1,123 @@
+/* 三套候选风格。布局和交互相同，只换颜色、字体、边角和层次的画法。 */
+
+/* 纸账本：不用卡片，用账簿的横线分层；合计下面压会计双线。只有朱砂印色是彩色。 */
+.device[data-skin="paper"] {
+  --num: "Source Serif Digits", var(--cjk);
+  --ground: #f1f3ee; --paper: #fafbf8; --ink: #1d2a29; --ink-2: #53605d; --line: #ccd3cb;
+  --brand: #b23a2a; --brand-press: #8f2c1f; --on-brand: #ffffff; --brand-pale: #e2e7df;
+  --bar: #4a625f; --bar-none: #b3bfb8; --track: #dfe4dc; --now: #b23a2a;
+  --note: transparent; --note-ink: #1d2a29; --income: #1f6b57; --alert: #87500a;
+  --field: #7a8783; --prev: #87938f; --ghost: #76827e; --off: #a9b3ad; --who-1: #4a625f; --who-2: #a9b8b1; --cap: #1d2a29; --flash: #dde4da;
+  --err: #f3dfd9; --err-ink: #7a2418;
+  --toast: #1d2a29; --toast-act: #f0b9a8; --veil: rgba(24, 34, 32, 0.5);
+  --key: #f1f3ee; --key-press: #dbe1d8; --pad: #ccd3cb;
+  --k1: #35504d; --k2: #35504d; --k3: #35504d; --k4: #35504d; --k5: #35504d;
+  --k6: #35504d; --k7: #35504d; --k8: #35504d; --k9: #35504d;
+  --r-s: 3px; --r-m: 4px; --r-l: 6px;
+}
+[data-skin="paper"] .month-amt, [data-skin="paper"] .add-amt { font-weight: 500; letter-spacing: -0.02em; }
+[data-skin="paper"] .strip-day i, [data-skin="paper"] .rank-bar, [data-skin="paper"] .rank-bar i,
+[data-skin="paper"] .budget-bar, [data-skin="paper"] .budget-bar i, [data-skin="paper"] .split i { border-radius: 0; }
+[data-skin="paper"] .budget-bar i { background: var(--bar); }
+[data-skin="paper"] .strip-day.on i { background: var(--ink); }
+[data-skin="paper"] .strip-day.today.on i { background: var(--brand); }
+[data-skin="paper"] .facts { border-top: 4px double var(--ink); }
+[data-skin="paper"] :is(.sheet-list, .ranks) { background: none; border-radius: 0; padding: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+[data-skin="paper"] .tx-icon { width: 32px; background: none; }
+[data-skin="paper"] :is(.tx, .rank) { grid-template-columns: 32px minmax(0, 1fr) auto; }
+[data-skin="paper"] .rank-more { padding-left: 44px; }
+[data-skin="paper"] :is(.note, .blank) { border: 1px solid var(--line); }
+[data-skin="paper"] .note { border-color: var(--field); }
+[data-skin="paper"] .note svg:first-child { color: var(--brand); }
+[data-skin="paper"] .switch { border-radius: 4px; }
+[data-skin="paper"] .switch button { border-radius: 3px; }
+[data-skin="paper"] .switch button[aria-pressed="true"] { color: var(--ink); }
+[data-skin="paper"] .nav { background: var(--ground); }
+[data-skin="paper"] .nav-add { border-radius: 6px; }
+[data-skin="paper"] .nav-item[aria-current="page"] { color: var(--ink); }
+[data-skin="paper"] .link, [data-skin="paper"] .add-head > .ledger { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--field); }
+[data-skin="paper"] .cat .tx-icon { width: 40px; border-radius: 4px; background: none; }
+[data-skin="paper"] .cat[aria-pressed="true"] .tx-icon { background: var(--brand); }
+[data-skin="paper"] .chip { border-radius: 4px; }
+[data-skin="paper"] .options input { border-radius: 4px; }
+[data-skin="paper"] .pad { gap: 1px; padding: 1px 0 calc(0px + env(safe-area-inset-bottom, 0px)); }
+[data-skin="paper"] .pad button { border-radius: 0; min-height: 56px; }
+[data-skin="paper"] .pad .soft { background: var(--brand-pale); }
+[data-skin="paper"] .pad .save { background: var(--brand); }
+
+/* 清新：首屏整块浅绿，分类用实色图块，一眼认色。 */
+.device[data-skin="fresh"] {
+  --num: "Rubik Digits", var(--cjk);
+  --hero: #c3ebd0;
+  --ground: #ffffff; --paper: #ffffff; --ink: #12332a; --ink-2: #4a665c; --line: #dfe9e3;
+  --brand: #0c6b4b; --brand-press: #075239; --on-brand: #ffffff; --brand-pale: #e4f3ea;
+  --bar: #2f9a6f; --bar-none: #8cc7a6; --track: #e8f1ec; --now: #f0663a;
+  --note: #ffe9df; --note-ink: #7c2d12; --income: #0c6b4b; --alert: #b83a1b;
+  --field: #6f8a7f; --prev: #7f968c; --ghost: #6a8178; --off: #a9bcb3; --who-1: #0c6b4b; --who-2: #f2a13a; --cap: #f0663a; --flash: #ffe9df;
+  --err: #ffe0da; --err-ink: #83200d;
+  --toast: #12332a; --toast-act: #ffc36b; --veil: rgba(12, 42, 33, 0.5);
+  --key: #ffffff; --key-press: #cde8d8; --pad: #e4f3ea;
+  --k1: #e0552b; --k2: #2f74c9; --k3: #cf4a83; --k4: #7a62cf; --k5: #12876b;
+  --k6: #b8720c; --k7: #cf3f4c; --k8: #4f8a28; --k9: #a8548f;
+  --r-s: 12px; --r-m: 18px; --r-l: 28px;
+}
+[data-skin="fresh"] .month-amt, [data-skin="fresh"] .add-amt { font-weight: 600; }
+[data-skin="fresh"] .tx-icon { background: var(--c); color: #fff; border-radius: 14px; }
+[data-skin="fresh"] .cat .tx-icon { width: 46px; height: 46px; background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); border-radius: 16px; }
+[data-skin="fresh"] .cat[aria-pressed="true"] .tx-icon { background: var(--c); color: #fff; }
+[data-skin="fresh"] :is(.sheet-list, .ranks) { padding: 0; border-radius: 0; }
+[data-skin="fresh"] .blank { padding: 8px 0; border-radius: 0; }
+[data-skin="fresh"] .strip-day i { border-radius: 99px; }
+[data-skin="fresh"] .strip-day.on i { background: var(--ink); }
+[data-skin="fresh"] :is(.budget-bar, .rank-bar) { height: 10px; border-radius: 5px; }
+[data-skin="fresh"] :is(.budget-bar, .rank-bar) i { border-radius: 5px; }
+[data-skin="fresh"] .nav-add { border-radius: 26px; }
+[data-skin="fresh"] .switch, [data-skin="fresh"] .switch button { border-radius: 99px; }
+[data-skin="fresh"] .chip { border-radius: 99px; background: var(--brand-pale); }
+[data-skin="fresh"] .chip.on { background: var(--brand); }
+[data-skin="fresh"] .pad button { border-radius: 16px; }
+[data-skin="fresh"] :is(.month, .top, .filters) { --line: #9fd3b3; --ink-2: #2f5546; --track: #a9dcbc; }
+[data-skin="fresh"] .month .budget-bar { background: #a3d8b7; }
+[data-skin="fresh"] .month .strip-day.future i { background: #a9dcbc; }
+[data-skin="fresh"] .month .strip-ticks .now { color: #8a2f0f; }
+[data-skin="fresh"] :is(.top, .filters) .switch { background: #a9dcbc; }
+[data-skin="fresh"] .stepper button:disabled { color: #7fb596; }
+@container app (max-width: 859.98px) {
+  [data-skin="fresh"] .page:not(.later) .top { margin: calc(-12px - env(safe-area-inset-top, 0px)) -20px 0; padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 0; background: var(--hero); }
+  [data-skin="fresh"] :is(.month, .filters) { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; background: var(--hero); border-radius: 0 0 28px 28px; }
+  [data-skin="fresh"] .month { padding-bottom: 20px; }
+  [data-skin="fresh"] .filters { margin-top: 0; padding-top: 8px; padding-bottom: 14px; }
+  [data-skin="fresh"] .offline { margin: 0 -20px; padding-left: 20px; border-radius: 0; }
+}
+@container app (min-width: 860px) {
+  [data-skin="fresh"] .month { margin-top: 12px; padding: 24px 28px; background: var(--hero); border-radius: 28px; }
+  [data-skin="fresh"] .nav { background: #f3faf6; }
+  [data-skin="fresh"] :is(.top, .filters) .switch { background: var(--brand-pale); }
+}
+
+/* 夜灯：深青底，今天那根柱像开着的灯。适合睡前记账。 */
+.device[data-skin="night"] {
+  color-scheme: dark;
+  --ground: #15242b; --paper: #1e3038; --ink: #e9efec; --ink-2: #a5b8ba; --line: #31464f;
+  --brand: #f0bd62; --brand-press: #d9a344; --on-brand: #2b1e05; --brand-pale: #2a3f48;
+  --bar: #5b8d96; --bar-none: #3d5862; --track: #2f454e; --now: #ffd27a;
+  --note: #2d3a37; --note-ink: #f3d9a4; --income: #86d3ae; --alert: #ff9f8c;
+  --field: #6d868d; --prev: #82999e; --ghost: #82979b; --off: #56707a; --who-1: #f0bd62; --who-2: #5b8d96; --cap: #ec9cbf; --flash: #34474c;
+  --err: #4a2a2a; --err-ink: #ffd0c6;
+  --toast: #e9efec; --toast-ink: #15242b; --toast-act: #7a4d00; --veil: rgba(4, 12, 16, 0.66);
+  --key: #263b44; --key-press: #38525d; --pad: #1a2b33; --on-cat: #15242b;
+  --k1: #f0b071; --k2: #8bb8ea; --k3: #ec9cbf; --k4: #bda9ee; --k5: #74cdb8;
+  --k6: #dfae7a; --k7: #f59a9a; --k8: #a5cf82; --k9: #e3c562;
+}
+[data-skin="night"] .month-amt, [data-skin="night"] .add-amt { font-weight: 400; }
+[data-skin="night"] .strip-day.today i { box-shadow: 0 0 14px 3px rgba(255, 210, 122, 0.45); }
+[data-skin="night"] .strip-day.on i { background: var(--ink); }
+[data-skin="night"] .strip-ticks .now { color: var(--now); }
+[data-skin="night"] .budget-bar i { background: var(--bar); }
+[data-skin="night"] .switch button[aria-pressed="true"] { background: #48636d; color: var(--ink); }
+[data-skin="night"] .tx-icon { background: color-mix(in srgb, var(--c) 16%, var(--paper)); }
+[data-skin="night"] .nav { background: #111e24; }
+[data-skin="night"] .toast :focus-visible { outline-color: var(--toast-act); }
+@container app (min-width: 860px) {
+  [data-skin="night"] .nav-item:hover { background: var(--paper); }
+}
