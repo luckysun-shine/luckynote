@@ -1,4 +1,4 @@
-const CACHE = "luckynest-shell-v15";
+const CACHE = "luckynest-shell-v16";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -7,6 +7,8 @@ self.addEventListener("install", (event) => {
         "/",
         "/manifest.webmanifest",
         "/favicon.svg",
+        "/brand/mark.svg",
+        "/brand/house.webp",
         "/icons/icon-192.png",
         "/icons/icon-512.png",
         "/icons/apple-touch-icon.png",
