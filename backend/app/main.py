@@ -1296,12 +1296,13 @@ def _category_breakdown_range(
     end: datetime,
     tx_type: str,
 ) -> list[dict]:
+    """按分类名合计：个人账本和家庭账本各有一套同名分类，分析时算同一类。"""
     cat_rows = (
         db.query(
-            Category.id,
+            func.min(Category.id),
             Category.name,
-            Category.icon,
-            Category.color,
+            func.min(Category.icon),
+            func.min(Category.color),
             func.sum(Transaction.amount),
             func.count(Transaction.id),
         )
@@ -1313,7 +1314,7 @@ def _category_breakdown_range(
             Transaction.occurred_at >= start,
             Transaction.occurred_at < end,
         )
-        .group_by(Category.id)
+        .group_by(Category.name)
         .order_by(func.sum(Transaction.amount).desc())
         .all()
     )

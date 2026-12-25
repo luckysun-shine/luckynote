@@ -362,6 +362,8 @@ def test_insights_month_and_year():
         assert isinstance(body["savings_hints"], list)
         assert "summary_text" in body
         assert body["summary_text"]
+        names = [c["name"] for c in body["categories"]]
+        assert len(names) == len(set(names))
 
         year = client.get(
             f"/api/v1/insights?year={now.year}&granularity=year&scope=life&kind=expense",
